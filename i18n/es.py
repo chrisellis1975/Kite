@@ -46,6 +46,7 @@ TEXT = {
 'You step back as they earn it': 'Te apartas a medida que se lo gana',
 'Start with full view. As your child shows good judgment, Kite suggests seeing less. Kite stays with them the whole way.': 'Empiezas viéndolo todo. Cuando tu hijo demuestra buen criterio, Kite te sugiere ver menos. Kite lo acompaña en todo momento.',
 'Works wherever they type': 'Funciona dondequiera que escriba',
+'Works wherever they type, from Snapchat to ChatGPT': 'Funciona dondequiera que escriba, de Snapchat a ChatGPT',
 'and other AI chatbots': 'y otros chatbots de IA',
 'Kite is a keyboard, so there’s nothing to log in to and no app to remember to open.': 'Kite es un teclado: no hay que iniciar sesión ni acordarse de abrir ninguna app.',
 'Made for children growing up with AI': 'Hecho para niños que crecen con la IA',

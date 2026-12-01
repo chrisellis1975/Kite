@@ -33,7 +33,7 @@ WORRIES = {
     "Oversharing personal info",
     "Something else",
 }
-PHONES = {"iPhone", "Android", "Not yet"}
+DEVICES = ["iPhone", "iPad", "Android", "None yet"]  # stored comma-separated in the "phone" column
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 RATE_LIMIT = 10          # sign-ups per IP
@@ -147,7 +147,11 @@ async def join_waitlist(request: Request):
     email = str(body.get("email", "")).strip().lower()[:200]
     kid_age = str(body.get("kid_age", ""))
     worry = str(body.get("worry", ""))
-    phone = str(body.get("phone", ""))
+    raw = body.get("devices")
+    if raw is None and body.get("phone"):          # older form field
+        raw = [body.get("phone")]
+    picked = raw if isinstance(raw, list) else []
+    devices = [d for d in DEVICES if d in {str(x) for x in picked}]
 
     if not name:
         bad("Please add your first name.")
@@ -157,8 +161,9 @@ async def join_waitlist(request: Request):
         bad("Please choose your kid’s age.")
     if worry not in WORRIES:
         bad("Please choose your biggest worry.")
-    if phone not in PHONES:
-        bad("Please choose their phone.")
+    if not devices or len(devices) != len({str(x) for x in picked}):
+        bad("Please choose at least one device.")
+    phone = ", ".join(devices)
 
     if rate_limited(client_ip(request)):
         raise HTTPException(status_code=429, detail="Too many tries. Please wait a bit and try again.")
@@ -191,7 +196,7 @@ def export_csv(request: Request):
         ).fetchall()
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "phone", "source"])
+    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "devices", "source"])
     for r in rows:
         w.writerow([r[k] for k in r.keys()])
     return Response(
@@ -210,8 +215,15 @@ def admin_summary(request: Request):
             col: conn.execute(
                 f"SELECT {col} AS k, COUNT(*) AS n FROM signups GROUP BY {col} ORDER BY n DESC"
             ).fetchall()
-            for col in ("kid_age", "worry", "phone")
+            for col in ("kid_age", "worry")
         }
+        device_rows = conn.execute("SELECT phone FROM signups").fetchall()
+    counts = {d: 0 for d in DEVICES}
+    for (val,) in device_rows:
+        for d in (val or "").split(", "):
+            if d in counts:
+                counts[d] += 1
+    groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
     def table(title, rows):
         items = "".join(f"<tr><td>{r['k']}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
         return f"<h2>{title}</h2><table>{items}</table>"
@@ -223,7 +235,7 @@ h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;b
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
 <p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
-{table("Biggest worry", groups["worry"])}{table("Kid’s age", groups["kid_age"])}{table("Phone", groups["phone"])}"""
+{table("Biggest worry", groups["worry"])}{table("Kid’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}"""
     return HTMLResponse(html)
 
 

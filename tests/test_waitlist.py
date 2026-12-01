@@ -9,7 +9,7 @@ def make_client(tmp_path):
     return TestClient(m.app), m
 
 GOOD = {"name": "Sarah", "email": "Sarah@Example.com", "kid_age": "13",
-        "worry": "AI chatbots", "phone": "iPhone", "website": ""}
+        "worry": "AI chatbots", "devices": ["iPad", "iPhone"], "website": ""}
 
 def test_page_serves(tmp_path):
     c, _ = make_client(tmp_path)
@@ -28,7 +28,7 @@ def test_signup_saved_and_deduped(tmp_path):
 
 def test_validation(tmp_path):
     c, _ = make_client(tmp_path)
-    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"phone": "Nokia"}]:
+    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"devices": ["Nokia"]}, {"devices": []}, {"devices": "iPhone"}]:
         r = c.post("/api/waitlist", json={**GOOD, **bad})
         assert r.status_code == 400 and isinstance(r.json()["detail"], str)
 
@@ -59,3 +59,13 @@ def test_legal_pages(tmp_path):
     r = c.get("/privacy")
     assert "mailto:hello@example.com" in r.text and "{{" not in r.text
     os.environ.pop("KITE_CONTACT_EMAIL", None)
+
+def test_devices_stored_and_counted(tmp_path):
+    c, _ = make_client(tmp_path)
+    c.post("/api/waitlist", json=GOOD)
+    c.post("/api/waitlist", json={**GOOD, "email": "b@x.com", "devices": ["Android"]})
+    c.post("/api/waitlist", json={k: v for k, v in {**GOOD, "email": "old@x.com", "phone": "iPhone"}.items() if k != "devices"})
+    csv = c.get("/admin/signups.csv?token=secret-token").text
+    assert '"iPhone, iPad"' in csv and ",Android," in csv
+    page = c.get("/admin?token=secret-token").text
+    assert "<td>iPhone</td><td>2</td>" in page and "<td>iPad</td><td>1</td>" in page

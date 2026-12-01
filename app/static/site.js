@@ -36,14 +36,14 @@
       email: (data.get('email') || '').trim(),
       kid_age: data.get('kid_age') || '',
       worry: data.get('worry') || '',
-      phone: data.get('phone') || '',
+      devices: data.getAll('devices'),
       website: data.get('website') || ''
     };
     if (!payload.name) return showError('Please add your first name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError('Please check your email address.');
     if (!payload.kid_age) return showError('Please choose your kid’s age.');
     if (!payload.worry) return showError('Please choose your biggest worry.');
-    if (!payload.phone) return showError('Please choose their phone.');
+    if (!payload.devices.length) return showError('Please choose at least one device.');
 
     btn.disabled = true;
     btn.textContent = 'Joining…';

@@ -158,7 +158,7 @@ async def join_waitlist(request: Request):
     if not EMAIL_RE.match(email):
         bad("Please check your email address.")
     if kid_age not in AGES:
-        bad("Please choose your kid’s age.")
+        bad("Please choose your child’s age.")
     if worry not in WORRIES:
         bad("Please choose your biggest worry.")
     if not devices or len(devices) != len({str(x) for x in picked}):
@@ -235,7 +235,7 @@ h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;b
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
 <p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
-{table("Biggest worry", groups["worry"])}{table("Kid’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}"""
+{table("Biggest worry", groups["worry"])}{table("Child’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}"""
     return HTMLResponse(html)
 
 

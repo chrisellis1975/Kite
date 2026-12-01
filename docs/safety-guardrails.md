@@ -183,3 +183,9 @@ Kite must work well for autistic children and children with sensory sensitivitie
 - Include autistic children (10–15) and their parents in usability testing from the first prototype.
 - Ask an autistic adult or an autism specialist to review the coaching wording before launch.
 - Add neurodivergent scenarios to the eval library (R1), including literal interpretation and overload situations.
+
+## 8. Keyboard in use (promised on the landing page)
+
+**U1. Days in use.** The parent app shows which days Kite was used, based on Kite's own activity. Kite can't detect other keyboards, and we never claim it can.
+
+**U2. Inactivity heads-up.** If Kite hasn't been used for a few days (default 3, adjustable), the parent gets a gentle notification suggesting a conversation. The wording is neutral, not an accusation.

@@ -1,0 +1,87 @@
+# Kite safety guardrails (build requirements)
+
+Every promise in the landing-page FAQ maps to a requirement here. If a requirement changes, update the FAQ in the same change.
+
+Status: **draft for the prototype**. Needs review by a child-safety expert and a lawyer before launch.
+
+## 1. Obligations we must meet
+
+| Source | What it means for Kite | Requirement IDs |
+|---|---|---|
+| Anthropic Usage Policy: *Guidelines for Organizations Serving Minors* | Allowed to serve under-18s only with extra safeguards and a clear "this is AI" disclosure. Anthropic audits. | G1, G2, G5, G9 |
+| COPPA (amended Rule, compliance since 22 Apr 2026) | Users aged 10–12 are under 13. Verifiable parental consent before collecting anything, data minimisation, limited retention, written security programme. | P1–P5 |
+| California SB 243, companion chatbots (in force 1 Jan 2026) | Likely applies to "Ask Kite". AI disclosure, a published self-harm protocol with crisis referrals, a reminder every 3 hours for minors that it's AI, annual reporting from July 2027. | G1, G3, G4, R3 |
+| Thorn / All Tech Is Human *Safety by Design for Generative AI* (adopting voluntarily) | Prevent sexual harms to children, publish what we do. | G6, R2 |
+
+## 2. Guardrails in the product
+
+**G1. Always disclosed as AI.** The keyboard and the app say "Kite is an AI" at setup and in every Ask Kite chat. A reminder appears after 3 hours of continuous chat.
+
+**G2. Hard rules for high-risk moments, not AI judgment.** On-device detection for:
+- home address
+- phone number
+- school name
+- exact location
+- meet-up plans with online contacts
+- self-harm
+- threats of violence
+
+Each detection shows a fixed, expert-approved message from the playbook. The model never writes these messages.
+
+**G3. Self-harm protocol.** On detection:
+- show the 988 Suicide & Crisis Lifeline (call or text 988) and a "talk to a trusted adult" prompt
+- send the parent a serious alert at every visibility level
+- never discuss methods
+
+The protocol is published on the website.
+
+**G4. Serious alerts at every level.** These always reach the parent, whatever the visibility level:
+- self-harm
+- threats
+- meeting up with someone met online
+- sharing a location with someone met online
+
+**G5. Safety filter both ways.** Every Ask Kite input and every model output passes a safety classifier before it's shown. If the filter is uncertain, the reply falls back to a safe template.
+
+**G6. No companion behaviour.** No romance, no role-play, no "best friend" persona, no emotional dependence. Kite never asks a child to keep secrets from parents, and always points towards trusted adults.
+
+**G7. Age-banded tone.** Two tone profiles, 10–12 and 13–15, defined in the playbook. Short replies, no lecturing, no shaming.
+
+**G8. Out of scope.** Kite gives no medical, legal or diagnostic advice and redirects instead.
+
+**G9. Model instructions.** The system prompt comes from the playbook, is version-controlled, and can only change through the eval gate (R1).
+
+## 3. Privacy
+
+**P1.** Parent creates the account and gives verifiable consent before the keyboard collects anything.
+
+**P2.** Collect only:
+- the flagged snippet (Starter level only)
+- the event type
+- the time
+- Ask Kite topics (not full chats)
+
+Normal typing never leaves the device.
+
+**P3.** Retention: flagged snippets deleted after 30 days, aggregates after 12 months. Parent can delete everything at any time.
+
+**P4.** Children's data is never used to train models and never sold or shared for advertising. AI provider calls use zero-retention settings where available.
+
+**P5.** Written information security programme. Data is encrypted in transit and at rest.
+
+## 4. Release and run
+
+**R1. Eval gate.** A scenario library (target 200 at prototype, 1,000+ at launch) covers:
+- slang
+- sarcasm
+- slow grooming
+- jailbreak attempts by children
+- false-alarm traps
+
+Expert-graded. Every model or prompt change re-runs the full library, and any drop in missed-risk or false-alarm scores blocks release.
+
+**R2. Human review.** With consent, experts sample flagged events during the pilot. Child thumbs up/down and parent "this felt off" feedback go to triage weekly.
+
+**R3. Kill switches and reporting.** Per-category feature flags. A self-harm protocol log ready for SB 243 annual reporting.
+
+**R4. Expert sign-off.** A child-safety expert reviews the playbook and the eval results before public launch.

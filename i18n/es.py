@@ -4,6 +4,7 @@ TEXT = {
 ', so it’s there wherever your child types. It gently steps in before something risky is sent, and your child can ask it for help anytime.': ', así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.',
 'Join the waitlist': 'Únete a la lista de espera',
 'How it works': 'Cómo funciona',
+'Tap a level to see the parent app': 'Toca un nivel para ver la app para padres',
 'Designed for every child': 'Diseñado para todos los niños',
 'Including autistic children and children with sensory sensitivities. Turn on Calm mode when you set Kite up, and tell Kite how your child likes to be spoken to.': 'Incluidos los niños autistas y los niños con sensibilidades sensoriales. Activa el modo Calma al configurar Kite y dile a Kite cómo prefiere tu hijo que le hablen.',
 'Calm mode': 'Modo Calma',

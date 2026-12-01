@@ -1,4 +1,7 @@
 TEXT = {
+'Kite is a': 'Kite es un',
+'keyboard': 'teclado',
+', so it’s there wherever your child types. It gently steps in before something risky is sent, and your child can ask it for help anytime.': ', así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.',
 'Join the waitlist': 'Únete a la lista de espera',
 'How it works': 'Cómo funciona',
 'Made for the AI age': 'Hecho para la era de la IA',

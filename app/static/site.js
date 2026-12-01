@@ -25,6 +25,17 @@
     }
   }[LANG];
 
+  // Hand-drawn underlines that draw themselves when scrolled into view
+  var marks = document.querySelectorAll('.scribble');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } });
+    }, { threshold: 1, rootMargin: '0px 0px -15% 0px' });
+    marks.forEach(function (m) { io.observe(m); });
+  } else {
+    marks.forEach(function (m) { m.classList.add('drawn'); });
+  }
+
   // Menu
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menu-open');

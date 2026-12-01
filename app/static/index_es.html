@@ -31,6 +31,12 @@ html{scroll-behavior:smooth}
 .pill input:checked+span{background:#1F6FE5;border-color:#1F6FE5;color:#FFFFFF}
 .pill input:focus-visible+span{outline:2px solid #1F6FE5;outline-offset:2px}
 #join-btn[disabled]{opacity:.6;cursor:wait}
+.scribble{position:relative;display:inline-block;font-weight:800;color:#14213D;white-space:nowrap}
+.scribble-line{position:absolute;left:-4%;bottom:-0.32em;width:108%;height:0.6em;overflow:visible;pointer-events:none}
+.scribble-line path{fill:none;stroke:#FF7A1A;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke;transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1)}
+.scribble-line .s2{stroke-width:2.2;opacity:.55;transition-delay:.45s}
+.scribble.drawn .scribble-line path{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.scribble-line path{transition:none;stroke-dashoffset:0}}
 .lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:#FFFFFF;border:1px solid #D7E2F4}
 .lang a{min-width:34px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#5B6B82;text-decoration:none}
 .lang a.on{background:#1F6FE5;color:#FFFFFF}
@@ -301,7 +307,7 @@ body.menu-open .cine{visibility:hidden}
       <div style="padding: 28px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 12px">
         <span style="width: 44px; height: 44px; border-radius: 22px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">1</span>
         <h3 style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">Kite está en todas las apps</h3>
-        <p style="font-size: 16px; line-height: 1.55; color: #3D4B63">Kite es un teclado, así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.</p>
+        <p style="font-size: 16px; line-height: 1.55; color: #3D4B63">Kite es un <span class="scribble">teclado<svg class="scribble-line" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9.5 C 28 4.5, 62 3.5, 117 6.5" pathLength="1"/><path class="s2" d="M14 12 C 44 8.5, 78 8, 108 10" pathLength="1"/></svg></span>, así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.</p>
       </div>
       <div style="padding: 28px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 12px">
         <span style="width: 44px; height: 44px; border-radius: 22px; background: #FFC93C; color: #14213D; display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">2</span>

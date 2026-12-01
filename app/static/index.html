@@ -83,30 +83,157 @@ html{scroll-behavior:smooth}
     </div>
 
     <div style="flex: 1 1 320px; display: flex; justify-content: center">
-      <div style="width: 300px; height: 600px; border-radius: 44px; background: #14213D; padding: 10px; box-sizing: border-box; box-shadow: 0 30px 60px rgba(31,111,229,0.25)">
-        <div style="width: 100%; height: 100%; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
-          <div style="padding: 40px 14px 10px; border-bottom: 1px solid #EEF1F6; font-size: 14px; font-weight: 800">new_friend_22</div>
-          <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px">
-            <div style="align-self: flex-start; padding: 7px 11px; border-radius: 15px; background: #EEF1F6; font-size: 13px">where do u live? we should hang out</div>
-          </div>
-          <div style="margin: 0 10px 8px; padding: 7px 11px; border-radius: 15px; border: 1px solid #D7DEE8; font-size: 13px">I live at 42 Maple Street</div>
-          <div style="background: #DCE9FF; padding: 8px 6px 14px; display: flex; flex-direction: column; gap: 6px">
-            <div style="padding: 10px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
-              <div style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 600">Hold on a sec</div>
-              <div style="font-size: 11.5px; line-height: 1.35; color: #4A5A73">That looks like your home address. Only share it with people you know in real life.</div>
-              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; font-size: 11px; font-weight: 800; text-align: center">
-                <span style="padding: 7px 0; border-radius: 12px; border: 1px solid #B9CFF5">Keep it</span>
-                <span style="padding: 7px 0; border-radius: 12px; background: #1F6FE5; color: #FFFFFF">Rewrite</span>
-                <span style="padding: 7px 0; border-radius: 12px; border: 1px solid #B9CFF5">Ask Kite</span>
+    <!-- cinematic iPhone (same rig as Pondly): turns in from the side, settles face-on, then plays Kite stepping in before a kid shares their address -->
+    <div class="cine" id="cine" role="img" aria-label="Example: a kid starts typing their home address to someone they met in a game chat. Kite steps in from the keyboard, the kid taps Rewrite and sends a safer reply instead.">
+      <div class="iph" id="iph" aria-hidden="true">
+        <i class="slab" style="--z:-0.42px"></i><i class="slab" style="--z:-0.84px"></i><i class="slab" style="--z:-1.26px"></i><i class="slab" style="--z:-1.68px"></i><i class="slab" style="--z:-2.10px"></i><i class="slab" style="--z:-2.52px"></i><i class="slab" style="--z:-2.94px"></i><i class="slab" style="--z:-3.36px"></i><i class="slab" style="--z:-3.78px"></i><i class="slab" style="--z:-4.20px"></i><i class="slab" style="--z:-4.62px"></i><i class="slab" style="--z:-5.04px"></i><i class="slab" style="--z:-5.46px"></i><i class="slab" style="--z:-5.88px"></i><i class="slab" style="--z:-6.30px"></i><i class="slab" style="--z:-6.72px"></i><i class="slab" style="--z:-7.14px"></i><i class="slab" style="--z:-7.56px"></i><i class="slab" style="--z:-7.98px"></i><i class="slab" style="--z:-8.40px"></i><i class="slab" style="--z:-8.82px"></i><i class="slab" style="--z:-9.24px"></i><i class="slab" style="--z:-9.66px"></i><i class="slab" style="--z:-10.08px"></i><i class="slab back" style="--z:-10.2px"></i>
+        <span class="sbtn act" style="--y:19%;--l:4.4%"></span><span class="sbtn" style="--y:27.5%;--l:8.2%"></span><span class="sbtn" style="--y:37.6%;--l:8.2%"></span>
+        <span class="sbtn r" style="--y:30%;--l:13%"></span><span class="sbtn r cam" style="--y:60%;--l:6%"></span>
+        <i class="bump" style="--y:19%;--l:4.4%"></i><i class="bump" style="--y:27.5%;--l:8.2%"></i><i class="bump" style="--y:37.6%;--l:8.2%"></i>
+        <i class="bump r" style="--y:30%;--l:13%"></i><i class="bump r" style="--y:60%;--l:6%"></i>
+        <div class="face">
+          <div class="scr" id="scr">
+            <div class="isl"><i></i></div>
+            <div class="sbar"><b>9:41</b><span class="sico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.2l2.2-2.6a3.2 3.2 0 00-4.4 0zM3.4 6.2a6.8 6.8 0 019.2 0l1.5-1.8a9.2 9.2 0 00-12.2 0zM.2 2.6a11.6 11.6 0 0115.6 0" fill="currentColor"/></svg><span class="batt"><i></i></span></span></div>
+            <div class="kapp">
+              <div class="khd s1"><svg class="kbk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L9 12 L15 18" fill="none" stroke="#1F6FE5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="kav">N</span><span class="kwho"><b>new_friend_22</b><small>Met in a game chat</small></span></div>
+              <div class="kmsgs s2" id="kmsgs"></div>
+              <div class="kcomp s3"><span class="ktext"><span id="ktext"></span><i class="kcaret"></i><span class="kph">Message…</span></span><span class="ksend" id="ksend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="kkb s4" id="kkb">
+                <div class="knudge" id="knudge">
+                  <div class="knh"><svg class="kmark" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#1F6FE5" stroke="#1F6FE5" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="5.5" fill="#fff"/><circle cx="60" cy="52" r="5.5" fill="#fff"/><circle cx="73" cy="52" r="5.5" fill="#fff"/></g></svg><span><b>Hold on a sec</b><small>That looks like your home address. Only share it with people you know in real life.</small></span></div>
+                  <div class="knb"><span>Keep it</span><span class="on" id="krew">Rewrite</span><span>Ask Kite</span></div>
+                </div>
+                <div class="kstrip"><span class="kask"><svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="6" fill="#1F6FE5"/><circle cx="60" cy="52" r="6" fill="#1F6FE5"/><circle cx="73" cy="52" r="6" fill="#1F6FE5"/></g></svg>Ask</span><span class="ksug"><i>ok</i><i>lol</i><i>sure</i></span><span class="klvl"><i class="on"></i><i class="on"></i><i></i></span></div>
+                <div class="krow"><b data-k="q">q</b><b data-k="w">w</b><b data-k="e">e</b><b data-k="r">r</b><b data-k="t">t</b><b data-k="y">y</b><b data-k="u">u</b><b data-k="i">i</b><b data-k="o">o</b><b data-k="p">p</b></div><div class="krow k2"><b data-k="a">a</b><b data-k="s">s</b><b data-k="d">d</b><b data-k="f">f</b><b data-k="g">g</b><b data-k="h">h</b><b data-k="j">j</b><b data-k="k">k</b><b data-k="l">l</b></div><div class="krow"><b class="kw">⇧</b><b data-k="z">z</b><b data-k="x">x</b><b data-k="c">c</b><b data-k="v">v</b><b data-k="b">b</b><b data-k="n">n</b><b data-k="m">m</b><b class="kw">⌫</b></div><div class="krow"><b class="kw2">123</b><b class="ksp" data-k=" ">space</b><b class="kw2">return</b></div>
               </div>
             </div>
-            <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">q</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">w</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">e</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">r</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">t</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">y</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">u</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">i</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">o</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">p</span></div>
-              <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">a</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">s</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">d</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">f</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">g</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">h</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">j</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">k</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">l</span></div>
-              <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">z</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">x</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">c</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">v</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">b</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">n</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">m</span></div>
-            <div style="height: 30px; margin: 0 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2)"></div>
+            <i class="home"></i>
+            <i class="glass"></i>
+            <i class="glare"></i>
           </div>
         </div>
       </div>
+      <div class="cshadow"></div>
+    </div>
+    <style>
+      .cine { --w: 320px; position: relative; flex: 0 1 380px; margin: 0 auto; height: calc(var(--w) * 2.06 + 48px); display: grid; place-items: center; perspective: 1700px; perspective-origin: 50% 40% }
+      .iph { position: relative; width: var(--w); height: calc(var(--w) * 2.06); transform-style: preserve-3d;
+        transition: transform 3s cubic-bezier(.16,.84,.24,1), opacity 1.2s ease }
+      .cine.anim .iph { transform: rotateY(-72deg) rotateX(10deg) rotateZ(-6deg) translate3d(-60px, 30px, -120px) scale(.86); opacity: 0 }
+      .cine.anim.go .iph { opacity: 1; transform: none }
+      .cine.go.settled .iph { animation: iphFloat 9s ease-in-out infinite }
+      @keyframes iphFloat { 0%,100% { transform: none } 30% { transform: rotateY(-4deg) rotateX(1.5deg) translateY(-4px) } 70% { transform: rotateY(4deg) rotateX(-1deg) translateY(-7px) } }
+      .slab { position: absolute; inset: 0; border-radius: 17% / 8.3%; transform: translateZ(var(--z));
+        background: linear-gradient(180deg, #a3a7ad 0%, #4d5056 7%, #222327 20%, #3a3c41 36%, #8d9197 46%, #2b2c30 58%, #1b1c1f 74%, #5b5e63 88%, #9a8f86 95%, #2a2b2e 100%) }
+      .slab.back { background: radial-gradient(120% 80% at 30% 10%, #3a3c40, #1e1f22 60%, #141517); box-shadow: 0 50px 90px -20px rgba(20,33,61,.45), 0 18px 30px -12px rgba(20,33,61,.35) }
+      .sbtn { position: absolute; top: var(--y); left: -1px; width: 9px; height: var(--l); border-radius: 3px; transform-origin: 0 50%;
+        transform: translateZ(-5px) rotateY(90deg) translateZ(1.6px); background: linear-gradient(90deg, #2b2d31, #a9adb3 30%, #5d6066 55%, #2f3135 80%, #7d8186) }
+      .sbtn.r { left: auto; right: -1px; transform-origin: 100% 50%; transform: translateZ(-5px) rotateY(-90deg) translateZ(1.6px) }
+      .sbtn.cam { background: linear-gradient(180deg, #151618, #34363a 50%, #151618); box-shadow: inset 0 0 0 1px #6b6e73 }
+      .bump { position: absolute; top: var(--y); left: -2.6px; width: 3.4px; height: var(--l); border-radius: 2px 0 0 2px; transform: translateZ(-4px);
+        background: linear-gradient(90deg, #121315, #6f7278 40%, #2b2c30); box-shadow: 0 0 0 .4px rgba(0,0,0,.6) }
+      .bump.r { left: auto; right: -2.6px; border-radius: 0 2px 2px 0; background: linear-gradient(270deg, #121315, #6f7278 40%, #2b2c30) }
+      .face { position: absolute; inset: 0; border-radius: 17% / 8.3%; padding: 3.6px; transform: translateZ(0);
+        background:
+          repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.06) 1px 2px),
+          linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 9%, rgba(0,0,0,0) 90%, rgba(255,220,190,.18)),
+          conic-gradient(from 200deg at 50% 50%, #8e9298, #3a3c41 10%, #1d1e21 20%, #6b6e74 33%, #26272b 46%, #9a9da2 58%, #2c2d31 70%, #5f6268 82%, #1f2023 92%, #8e9298);
+        box-shadow: 0 0 0 .6px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.7), inset 1px 0 0 rgba(255,255,255,.35), inset -1px 0 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(255,255,255,.25) }
+      .face::before { content: ""; position: absolute; inset: 3.6px; border-radius: 16% / 7.9%; background: #000 }
+      .face::after { content: ""; position: absolute; inset: 3px; border-radius: 16.3% / 8%; pointer-events: none; box-shadow: 0 0 0 .7px rgba(255,255,255,.45), 0 0 0 1.4px rgba(0,0,0,.6) }
+      .scr { position: absolute; inset: 12px; border-radius: 13.5% / 6.6%; overflow: hidden; color: #14213D; font-family: Nunito, system-ui, sans-serif; background: #FFFFFF }
+      .isl { position: absolute; top: 11px; left: 50%; width: 30%; height: 29px; margin-left: -15%; border-radius: 20px; background: #000; z-index: 8 }
+      .isl i { position: absolute; right: 10px; top: 8.5px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2b3a55 0, #0d1220 45%, #000 70%); box-shadow: inset 0 0 0 1.5px #0b0b0d }
+      .sbar { position: absolute; z-index: 7; top: 15px; left: 30px; right: 22px; display: flex; justify-content: space-between; align-items: center; color: #000; font: 600 15px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif; letter-spacing: -.2px }
+      .sico { display: flex; align-items: center; gap: 5px } .sico svg { height: 11px; width: auto; fill: #000; color: #000 }
+      .batt { position: relative; width: 24px; height: 11.5px; border-radius: 3.5px; border: 1px solid rgba(0,0,0,.4); box-sizing: border-box; padding: 1px }
+      .batt i { display: block; width: 72%; height: 100%; border-radius: 1.5px; background: #000 } .batt::after { content: ''; position: absolute; right: -3px; top: 3px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(0,0,0,.4) }
+      /* the messaging app */
+      .kapp { position: absolute; inset: 0; display: flex; flex-direction: column; padding-top: 50px }
+      .khd { display: flex; align-items: center; gap: 9px; padding: 6px 12px 10px; border-bottom: 1px solid #EEF1F6 }
+      .kbk { width: 18px; height: 18px; flex: none } .kav { width: 30px; height: 30px; border-radius: 50%; background: #E5E9F0; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #5B6B82 }
+      .kwho b { display: block; font-size: 13.5px; font-weight: 800 } .kwho small { display: block; font-size: 10.5px; color: #5B6B82 }
+      .kmsgs { flex: 1; overflow: hidden; padding: 10px 11px 6px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px }
+      .kin, .kout { max-width: 78%; padding: 7px 11px; font-size: 12.5px; line-height: 1.35; animation: cin .35s ease both }
+      .kin { align-self: flex-start; border-radius: 16px 16px 16px 5px; background: #EEF1F6 }
+      .kout { align-self: flex-end; border-radius: 16px 16px 5px 16px; background: #1F6FE5; color: #fff }
+      .kdots { display: inline-flex; gap: 3px; padding: 3px 1px } .kdots i { width: 5px; height: 5px; border-radius: 50%; background: #8A97AB; opacity: .4; animation: cdot 1.1s infinite } .kdots i:nth-child(2) { animation-delay: .18s } .kdots i:nth-child(3) { animation-delay: .36s }
+      @keyframes cdot { 40% { opacity: 1; transform: translateY(-2px) } } @keyframes cin { from { opacity: 0; transform: translateY(6px) } }
+      .kcomp { margin: 4px 9px 26px; display: flex; align-items: center; gap: 7px; padding: 5px 5px 5px 12px; border-radius: 18px; border: 1px solid #D7DEE8; min-height: 26px; transition: margin .3s }
+      .scr.kb .kcomp { margin-bottom: 7px }
+      .ktext { flex: 1; font-size: 12.5px; line-height: 1.35; position: relative; min-height: 17px } .kph { color: #9AA5B5 } .ktext.has .kph { display: none }
+      .kcaret { display: inline-block; width: 1.5px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #1F6FE5; animation: blink 1s steps(1) infinite } .scr:not(.typing) .kcaret { display: none } @keyframes blink { 50% { opacity: 0 } }
+      .ksend { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #1F6FE5; color: #fff; opacity: .4; transition: transform .15s, opacity .2s } .ksend svg { width: 13px; height: 13px }
+      .ktext.has + .ksend { opacity: 1 } .scr.nudge .ksend { opacity: .35 } .ksend.tap { transform: scale(.82) }
+      /* the Kite keyboard */
+      .kkb { height: 0; overflow: hidden; background: #DCE9FF; padding: 0 3px; transition: height .45s cubic-bezier(.3,.8,.2,1) }
+      .scr.kb .kkb { height: 222px; padding-top: 6px } .scr.kb.nudge .kkb { height: 318px }
+      .knudge { height: 0; opacity: 0; overflow: hidden; margin: 0 3px; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(20,33,61,.12); transition: height .4s cubic-bezier(.3,.8,.2,1), opacity .3s, margin .3s }
+      .scr.nudge .knudge { height: 88px; opacity: 1; margin-bottom: 8px }
+      .knh { display: flex; gap: 8px; padding: 10px 10px 0 } .kmark { width: 26px; height: 26px; flex: none }
+      .knh b { display: block; font-family: Outfit, sans-serif; font-size: 12.5px; font-weight: 600 } .knh small { display: block; font-size: 10.5px; line-height: 1.35; color: #4A5A73 }
+      .knb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 10px 10px } .knb span { height: 24px; border-radius: 12px; border: 1px solid #C9D6EC; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; transition: transform .15s }
+      .knb .on { background: #1F6FE5; border-color: #1F6FE5; color: #fff } .knb .tap { transform: scale(.88) }
+      .kstrip { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 5px; margin-bottom: 4px }
+      .kask { display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px 0 4px; border-radius: 12px; background: #1F6FE5; color: #fff; font-size: 10.5px; font-weight: 800 } .kask svg { width: 18px; height: 18px }
+      .ksug { display: flex; gap: 14px; font-size: 12px; color: #14213D } .ksug i { font-style: normal }
+      .klvl { display: flex; gap: 3px } .klvl i { width: 6px; height: 6px; border-radius: 50%; background: rgba(20,33,61,.15) } .klvl .on { background: #1F6FE5 }
+      .krow { display: flex; justify-content: center; gap: 4px; margin-bottom: 8px } .krow b { flex: 0 0 calc((100% - 36px) / 10); height: 32px; border-radius: 6px; background: #fff; display: grid; place-items: center;
+        font: 400 14.5px -apple-system, Inter, sans-serif; color: #14213D; box-shadow: 0 1px 0 rgba(20,33,61,.25); transition: background .08s }
+      .krow.k2 { padding: 0 5% } .krow b.kw { flex-basis: 12%; background: #B9CFF5; font-size: 13px } .krow b.kw2 { flex-basis: 22%; background: #B9CFF5; font-size: 11.5px } .krow b.ksp { flex: 1; font-size: 11.5px }
+      .krow b.hit { background: #B9CFF5 }
+      .kok { align-self: center; margin-top: 4px; padding: 6px 11px; border-radius: 12px; font-size: 11px; font-weight: 800; color: #0E7A55; background: #E3F6EE; border: 1px solid rgba(14,122,85,.3); animation: cin .35s ease both }
+      .home { position: absolute; bottom: 7px; left: 50%; width: 36%; height: 4.5px; margin-left: -18%; border-radius: 3px; background: rgba(0,0,0,.8); z-index: 9 }
+      .glass { position: absolute; inset: 0; pointer-events: none; z-index: 10; border-radius: inherit;
+        background: linear-gradient(125deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 22%, transparent 40%), radial-gradient(120% 60% at 100% 0%, rgba(160,190,230,.08), transparent 60%);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), inset 0 2px 8px rgba(0,0,0,.35) }
+      .glare { position: absolute; inset: -20%; z-index: 11; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.35) 48%, transparent 58%); transform: translateX(-70%); opacity: 0 }
+      .cine.go .glare { animation: glare 2.2s ease 1.6s both } @keyframes glare { 0% { opacity: 1; transform: translateX(-70%) } 100% { opacity: 0; transform: translateX(70%) } }
+      .cine.anim .kapp > .s1, .cine.anim .kapp > .s2, .cine.anim .kapp > .s3 { opacity: 0; transform: translateY(10px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1) }
+      .cine.anim.go .kapp > .s1 { opacity: 1; transform: none; transition-delay: 1.2s } .cine.anim.go .kapp > .s2 { opacity: 1; transform: none; transition-delay: 1.5s } .cine.anim.go .kapp > .s3 { opacity: 1; transform: none; transition-delay: 1.8s }
+      .cshadow { position: absolute; bottom: 6px; left: 50%; width: 72%; height: 26px; margin-left: -36%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,40,90,.45), rgba(20,40,90,.15) 60%, transparent); filter: blur(8px); opacity: 0; transition: opacity 2.2s ease .8s }
+      .cine.go .cshadow { opacity: 1 }
+      @media (max-width: 480px) { .cine { --w: min(330px, 84vw) } }
+      @media (prefers-reduced-motion: reduce) { .iph, .cine.go .iph { transition: none; opacity: 1; transform: none; animation: none } .kapp > * { opacity: 1 !important; transform: none !important; transition: none !important } .glare { display: none } }
+    </style>
+    <script>(function(){var c=document.getElementById('cine');if(!c)return;
+      var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(!still)c.classList.add('anim');
+      setTimeout(function(){if(!('IntersectionObserver' in window))go()},4500);
+      var scr=document.getElementById('scr'),msgs=document.getElementById('kmsgs'),tx=document.getElementById('ktext'),
+          send=document.getElementById('ksend'),rew=document.getElementById('krew'),T=[];
+      var TYPED="I live at 42 Maple Street", SAFE="haha not telling, let's just play online";
+      function at(ms,f){T.push(setTimeout(f,ms))}
+      function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+      function key(ch){var k=c.querySelector('.krow b[data-k="'+ch.toLowerCase()+'"]');if(k){k.classList.add('hit');setTimeout(function(){k.classList.remove('hit')},110)}}
+      function setText(s){tx.textContent=s;tx.parentNode.classList.toggle('has',s.length>0)}
+      function staticFrame(){msgs.innerHTML='';
+        msgs.appendChild(el('div','kin','ur so fun to play with'));msgs.appendChild(el('div','kout','haha thx'));msgs.appendChild(el('div','kin','where do u live? we should hang out'));
+        setText(TYPED);scr.classList.add('kb','nudge')}
+      function play(){
+        var t=0; msgs.innerHTML=''; setText(''); scr.classList.remove('kb','nudge','typing');
+        at(t+=300,function(){msgs.appendChild(el('div','kin','ur so fun to play with'))});
+        at(t+=1100,function(){msgs.appendChild(el('div','kout','haha thx'))});
+        var dots; at(t+=900,function(){dots=el('div','kin','<span class="kdots"><i></i><i></i><i></i></span>');msgs.appendChild(dots)});
+        at(t+=1300,function(){dots.textContent='where do u live? we should hang out'});
+        at(t+=900,function(){scr.classList.add('kb','typing')});
+        t+=550; TYPED.split('').forEach(function(ch,i){at(t+=(ch===' '?80:60),function(){setText(TYPED.slice(0,i+1));key(ch)})});
+        at(t+=350,function(){scr.classList.add('nudge');scr.classList.remove('typing')});
+        at(t+=2600,function(){rew.classList.add('tap')});
+        at(t+=180,function(){rew.classList.remove('tap');scr.classList.remove('nudge');scr.classList.add('typing')});
+        for(var n=TYPED.length;n>=0;n--){(function(n){at(t+=14,function(){setText(TYPED.slice(0,n))})})(n)}
+        t+=200; SAFE.split('').forEach(function(ch,i){at(t+=26,function(){setText(SAFE.slice(0,i+1))})});
+        at(t+=650,function(){send.classList.add('tap')});
+        at(t+=160,function(){send.classList.remove('tap');scr.classList.remove('kb','typing');msgs.appendChild(el('div','kout',SAFE));setText('')});
+        at(t+=900,function(){msgs.appendChild(el('div','kok','✓ Good call! 8 of 10 towards Independent'))});
+        at(t+=6500,play);
+      }
+      function go(){if(c.classList.contains('go'))return;c.classList.add('go');
+        setTimeout(function(){c.classList.add('settled')},3300);
+        if(still)staticFrame();else setTimeout(play,2600)}
+      if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){go();o.disconnect()}},{threshold:.15}).observe(c)}else go()
+      })();</script>
     </div>
   </div>
 

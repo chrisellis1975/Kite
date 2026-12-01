@@ -7,6 +7,7 @@
     menu.hidden = !open;
     if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.body.style.overflow = open ? 'hidden' : '';
+    document.body.classList.toggle('menu-open', open);
   }
   if (openBtn) openBtn.addEventListener('click', function () { setMenu(true); });
   document.querySelectorAll('[data-close-menu]').forEach(function (el) {

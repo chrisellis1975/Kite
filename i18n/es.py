@@ -234,7 +234,7 @@ TEXT = {
 ATTR = {
 'Kite on Instagram': 'Kite en Instagram',
 'Example of the Kite parent app': 'Ejemplo de la app de Kite para padres',
-'Kite is an AI guide that lives in your child’s iPhone keyboard. Real-time help in every app, full view at first, stepping back as they earn it. Ages 10 to 15.': 'Kite es una guía con IA que vive en el teclado del iPhone de tu hijo. Ayuda en tiempo real en todas las apps: al principio lo ves todo y te vas apartando a medida que se gana tu confianza. De 10 a 15 años.',
+'Kite is an AI guide that lives in your child’s iPhone or iPad keyboard. Real-time help in every app, full view at first, stepping back as they earn it. Ages 10 to 15.': 'Kite es una guía con IA que vive en el teclado del iPhone o iPad de tu hijo. Ayuda en tiempo real en todas las apps: al principio lo ves todo y te vas apartando a medida que se gana tu confianza. De 10 a 15 años.',
 'Kite — an AI guide in your child’s keyboard': 'Kite: una guía con IA en el teclado de tu hijo',
 'Real-time help in every app. Full view at first, stepping back as they earn it.': 'Ayuda en tiempo real en todas las apps. Al principio lo ves todo y te vas apartando a medida que se gana tu confianza.',
 'Kite home': 'Inicio de Kite',

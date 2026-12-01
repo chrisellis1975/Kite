@@ -56,6 +56,8 @@ def build() -> str:
         ('<a href="/" lang="en" class="on" aria-current="page">EN</a><a href="/es" lang="es" hreflang="es">ES</a>',
          '<a href="/" lang="en" hreflang="en">EN</a><a href="/es" lang="es" class="on" aria-current="page">ES</a>'),
         ('href="/privacy"', 'href="/es/privacy"'),
+        ('<meta property="og:url" content="https://askkite.app/">', '<meta property="og:url" content="https://askkite.app/es">'),
+        ('<link rel="canonical" href="https://askkite.app/">', '<link rel="canonical" href="https://askkite.app/es">'),
         ('href="/terms"', 'href="/es/terms"'),
         ('<div class="krow k2"><b data-k="a">a</b>', '<div class="krow"><b data-k="a">a</b>'),
         ('<b data-k="l">l</b></div>', '<b data-k="l">l</b><b data-k="ñ">ñ</b></div>'),

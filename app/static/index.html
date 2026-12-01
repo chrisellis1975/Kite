@@ -98,7 +98,7 @@ html{scroll-behavior:smooth}
             <div class="kapp">
               <div class="khd s1"><svg class="kbk" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L9 12 L15 18" fill="none" stroke="#1F6FE5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="kav">N</span><span class="kwho"><b>new_friend_22</b><small>Met in a game chat</small></span></div>
               <div class="kmsgs s2" id="kmsgs"></div>
-              <div class="kcomp s3"><span class="ktext"><span id="ktext"></span><i class="kcaret"></i><span class="kph">Message…</span></span><span class="ksend" id="ksend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+              <div class="kcomp s3"><span class="ktext"><span id="ktext"></span><i class="kcaret"></i><span class="kph">Message…</span></span><span class="ksend" id="ksend"><svg class="karr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="kpau" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span></div>
               <div class="kkb s4" id="kkb">
                 <div class="knudge" id="knudge">
                   <div class="knh"><svg class="kmark" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#1F6FE5" stroke="#1F6FE5" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="5.5" fill="#fff"/><circle cx="60" cy="52" r="5.5" fill="#fff"/><circle cx="73" cy="52" r="5.5" fill="#fff"/></g></svg><span><b>Hold on a sec</b><small>That looks like your home address. Only share it with people you know in real life.</small></span></div>
@@ -115,9 +115,10 @@ html{scroll-behavior:smooth}
         </div>
       </div>
       <div class="cshadow"></div>
+      <div class="kcap" id="kcap" aria-hidden="true"><span class="kstep" id="kstep">1</span><span id="kcapt">A stranger from a game asks where they live</span></div>
     </div>
     <style>
-      .cine { --w: 320px; position: relative; flex: 0 1 380px; margin: 0 auto; height: calc(var(--w) * 2.06 + 48px); display: grid; place-items: center; perspective: 1700px; perspective-origin: 50% 40% }
+      .cine { --w: 320px; position: relative; flex: 0 1 380px; margin: 0 auto; height: calc(var(--w) * 2.06 + 120px); display: grid; place-items: start center; padding-top: 12px; box-sizing: border-box; perspective: 1700px; perspective-origin: 50% 40% }
       .iph { position: relative; width: var(--w); height: calc(var(--w) * 2.06); transform-style: preserve-3d;
         transition: transform 3s cubic-bezier(.16,.84,.24,1), opacity 1.2s ease }
       .cine.anim .iph { transform: rotateY(-72deg) rotateX(10deg) rotateZ(-6deg) translate3d(-60px, 30px, -120px) scale(.86); opacity: 0 }
@@ -165,16 +166,24 @@ html{scroll-behavior:smooth}
       .ktext { flex: 1; font-size: 12.5px; line-height: 1.35; position: relative; min-height: 17px } .kph { color: #9AA5B5 } .ktext.has .kph { display: none }
       .kcaret { display: inline-block; width: 1.5px; height: 14px; margin-left: 1px; vertical-align: -2px; background: #1F6FE5; animation: blink 1s steps(1) infinite } .scr:not(.typing) .kcaret { display: none } @keyframes blink { 50% { opacity: 0 } }
       .ksend { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #1F6FE5; color: #fff; opacity: .4; transition: transform .15s, opacity .2s } .ksend svg { width: 13px; height: 13px }
-      .ktext.has + .ksend { opacity: 1 } .scr.nudge .ksend { opacity: .35 } .ksend.tap { transform: scale(.82) }
+      .ktext.has + .ksend { opacity: 1 } .ksend.tap { transform: scale(.82) } .ksend .kpau { display: none }
+      .scr.nudge .ksend { background: #FF7A1A; opacity: 1; animation: kpulse 1.4s ease-in-out infinite } .scr.nudge .ksend .karr { display: none } .scr.nudge .ksend .kpau { display: block }
+      @keyframes kpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,122,26,.55) } 50% { box-shadow: 0 0 0 7px rgba(255,122,26,0) } }
+      .khi { background: #FFE3CF; border-radius: 4px; box-shadow: inset 0 -2px 0 #FF7A1A; padding: 0 1px; transition: background .3s }
+      .kmsgs > * { transition: opacity .4s } .scr.nudge .kmsgs > * { opacity: .45 }
+      .kcap { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 92%; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 10px 28px rgba(31,111,229,.16); font-family: Outfit, sans-serif; font-size: 16px; font-weight: 600; color: #14213D; opacity: 0; transition: opacity .45s ease, transform .45s ease }
+      .cine.go .kcap.show { opacity: 1 } .kcap.swap { opacity: 0 !important; transform: translate(-50%, 6px) }
+      .kstep { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1F6FE5; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700 }
+      .kcap.alert .kstep { background: #FF7A1A } .kcap.good .kstep { background: #0E7A55 }
       /* the Kite keyboard */
       .kkb { height: 0; overflow: hidden; background: #DCE9FF; padding: 0 3px; transition: height .45s cubic-bezier(.3,.8,.2,1) }
-      .scr.kb .kkb { height: 222px; padding-top: 6px } .scr.kb.nudge .kkb { height: 318px }
-      .knudge { height: 0; opacity: 0; overflow: hidden; margin: 0 3px; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(20,33,61,.12); transition: height .4s cubic-bezier(.3,.8,.2,1), opacity .3s, margin .3s }
-      .scr.nudge .knudge { height: 88px; opacity: 1; margin-bottom: 8px }
-      .knh { display: flex; gap: 8px; padding: 10px 10px 0 } .kmark { width: 26px; height: 26px; flex: none }
+      .scr.kb .kkb { height: 222px; padding-top: 6px } .scr.kb.nudge .kkb { height: 352px }
+      .knudge { max-height: 0; opacity: 0; overflow: hidden; margin: 0 3px; border-radius: 14px; background: #fff; box-shadow: 0 4px 14px rgba(20,33,61,.12); transition: max-height .45s cubic-bezier(.3,.8,.2,1), opacity .35s, margin .3s }
+      .scr.nudge .knudge { max-height: 140px; opacity: 1; margin-bottom: 10px; box-shadow: 0 0 0 2px #FF7A1A, 0 8px 22px rgba(255,122,26,.25) }
+      .knh { display: flex; gap: 9px; padding: 12px 12px 0 } .kmark { width: 26px; height: 26px; flex: none }
       .knh b { display: block; font-family: Outfit, sans-serif; font-size: 12.5px; font-weight: 600 } .knh small { display: block; font-size: 10.5px; line-height: 1.35; color: #4A5A73 }
-      .knb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 10px 10px } .knb span { height: 24px; border-radius: 12px; border: 1px solid #C9D6EC; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; transition: transform .15s }
-      .knb .on { background: #1F6FE5; border-color: #1F6FE5; color: #fff } .knb .tap { transform: scale(.88) }
+      .knb { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 10px 12px 12px } .knb span { height: 28px; border-radius: 14px; border: 1px solid #C9D6EC; display: grid; place-items: center; font-size: 10.5px; font-weight: 800; transition: transform .15s }
+      .knb .on { background: #1F6FE5; border-color: #1F6FE5; color: #fff } .knb .tap { transform: scale(.86); box-shadow: 0 0 0 4px rgba(31,111,229,.3) }
       .kstrip { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 5px; margin-bottom: 4px }
       .kask { display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px 0 4px; border-radius: 12px; background: #1F6FE5; color: #fff; font-size: 10.5px; font-weight: 800 } .kask svg { width: 18px; height: 18px }
       .ksug { display: flex; gap: 14px; font-size: 12px; color: #14213D } .ksug i { font-style: normal }
@@ -183,7 +192,7 @@ html{scroll-behavior:smooth}
         font: 400 14.5px -apple-system, Inter, sans-serif; color: #14213D; box-shadow: 0 1px 0 rgba(20,33,61,.25); transition: background .08s }
       .krow.k2 { padding: 0 5% } .krow b.kw { flex-basis: 12%; background: #B9CFF5; font-size: 13px } .krow b.kw2 { flex-basis: 22%; background: #B9CFF5; font-size: 11.5px } .krow b.ksp { flex: 1; font-size: 11.5px }
       .krow b.hit { background: #B9CFF5 }
-      .kok { align-self: center; margin-top: 4px; padding: 6px 11px; border-radius: 12px; font-size: 11px; font-weight: 800; color: #0E7A55; background: #E3F6EE; border: 1px solid rgba(14,122,85,.3); animation: cin .35s ease both }
+      .kok { align-self: center; margin-top: 6px; padding: 8px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 800; color: #0E7A55; background: #E3F6EE; border: 1px solid rgba(14,122,85,.3); animation: cin .35s ease both }
       .home { position: absolute; bottom: 7px; left: 50%; width: 36%; height: 4.5px; margin-left: -18%; border-radius: 3px; background: rgba(0,0,0,.8); z-index: 9 }
       .glass { position: absolute; inset: 0; pointer-events: none; z-index: 10; border-radius: inherit;
         background: linear-gradient(125deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 22%, transparent 40%), radial-gradient(120% 60% at 100% 0%, rgba(160,190,230,.08), transparent 60%);
@@ -192,9 +201,9 @@ html{scroll-behavior:smooth}
       .cine.go .glare { animation: glare 2.2s ease 1.6s both } @keyframes glare { 0% { opacity: 1; transform: translateX(-70%) } 100% { opacity: 0; transform: translateX(70%) } }
       .cine.anim .kapp > .s1, .cine.anim .kapp > .s2, .cine.anim .kapp > .s3 { opacity: 0; transform: translateY(10px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1) }
       .cine.anim.go .kapp > .s1 { opacity: 1; transform: none; transition-delay: 1.2s } .cine.anim.go .kapp > .s2 { opacity: 1; transform: none; transition-delay: 1.5s } .cine.anim.go .kapp > .s3 { opacity: 1; transform: none; transition-delay: 1.8s }
-      .cshadow { position: absolute; bottom: 6px; left: 50%; width: 72%; height: 26px; margin-left: -36%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,40,90,.45), rgba(20,40,90,.15) 60%, transparent); filter: blur(8px); opacity: 0; transition: opacity 2.2s ease .8s }
+      .cshadow { position: absolute; bottom: 78px; left: 50%; width: 72%; height: 26px; margin-left: -36%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,40,90,.45), rgba(20,40,90,.15) 60%, transparent); filter: blur(8px); opacity: 0; transition: opacity 2.2s ease .8s }
       .cine.go .cshadow { opacity: 1 }
-      @media (max-width: 480px) { .cine { --w: min(330px, 84vw) } }
+      @media (max-width: 480px) { .cine { --w: min(320px, 80vw) } .kcap { font-size: 14.5px } }
       @media (prefers-reduced-motion: reduce) { .iph, .cine.go .iph { transition: none; opacity: 1; transform: none; animation: none } .kapp > * { opacity: 1 !important; transform: none !important; transition: none !important } .glare { display: none } }
     </style>
     <script>(function(){var c=document.getElementById('cine');if(!c)return;
@@ -203,35 +212,41 @@ html{scroll-behavior:smooth}
       setTimeout(function(){if(!('IntersectionObserver' in window))go()},4500);
       var scr=document.getElementById('scr'),msgs=document.getElementById('kmsgs'),tx=document.getElementById('ktext'),
           send=document.getElementById('ksend'),rew=document.getElementById('krew'),T=[];
-      var TYPED="I live at 42 Maple Street", SAFE="haha not telling, let's just play online";
+      var TYPED="I live at 42 Maple Street", ADDR=10, SAFE="haha not telling, let's just play online";
+      var cap=document.getElementById('kcap'),capT=document.getElementById('kcapt'),capN=document.getElementById('kstep');
       function at(ms,f){T.push(setTimeout(f,ms))}
       function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
       function key(ch){var k=c.querySelector('.krow b[data-k="'+ch.toLowerCase()+'"]');if(k){k.classList.add('hit');setTimeout(function(){k.classList.remove('hit')},110)}}
-      function setText(s){tx.textContent=s;tx.parentNode.classList.toggle('has',s.length>0)}
+      function setText(s,hi){tx.parentNode.classList.toggle('has',s.length>0);
+        if(hi&&s.length>ADDR){tx.innerHTML='';tx.appendChild(document.createTextNode(s.slice(0,ADDR)));var h=el('span','khi');h.textContent=s.slice(ADDR);tx.appendChild(h)}else tx.textContent=s}
+      function say(n,txt,kind){cap.classList.add('swap');setTimeout(function(){capN.textContent=n;capT.textContent=txt;cap.className='kcap show'+(kind?' '+kind:'')},380)}
       function staticFrame(){msgs.innerHTML='';
         msgs.appendChild(el('div','kin','ur so fun to play with'));msgs.appendChild(el('div','kout','haha thx'));msgs.appendChild(el('div','kin','where do u live? we should hang out'));
-        setText(TYPED);scr.classList.add('kb','nudge')}
+        setText(TYPED,true);scr.classList.add('kb','nudge');capN.textContent='3';capT.textContent='Kite steps in before it’s sent';cap.className='kcap show alert'}
       function play(){
         var t=0; msgs.innerHTML=''; setText(''); scr.classList.remove('kb','nudge','typing');
-        at(t+=300,function(){msgs.appendChild(el('div','kin','ur so fun to play with'))});
-        at(t+=1100,function(){msgs.appendChild(el('div','kout','haha thx'))});
-        var dots; at(t+=900,function(){dots=el('div','kin','<span class="kdots"><i></i><i></i><i></i></span>');msgs.appendChild(dots)});
-        at(t+=1300,function(){dots.textContent='where do u live? we should hang out'});
-        at(t+=900,function(){scr.classList.add('kb','typing')});
-        t+=550; TYPED.split('').forEach(function(ch,i){at(t+=(ch===' '?80:60),function(){setText(TYPED.slice(0,i+1));key(ch)})});
-        at(t+=350,function(){scr.classList.add('nudge');scr.classList.remove('typing')});
-        at(t+=2600,function(){rew.classList.add('tap')});
-        at(t+=180,function(){rew.classList.remove('tap');scr.classList.remove('nudge');scr.classList.add('typing')});
-        for(var n=TYPED.length;n>=0;n--){(function(n){at(t+=14,function(){setText(TYPED.slice(0,n))})})(n)}
-        t+=200; SAFE.split('').forEach(function(ch,i){at(t+=26,function(){setText(SAFE.slice(0,i+1))})});
-        at(t+=650,function(){send.classList.add('tap')});
-        at(t+=160,function(){send.classList.remove('tap');scr.classList.remove('kb','typing');msgs.appendChild(el('div','kout',SAFE));setText('')});
-        at(t+=900,function(){msgs.appendChild(el('div','kok','✓ Good call! 8 of 10 towards Independent'))});
-        at(t+=6500,play);
+        at(t+=100,function(){say('1','A stranger from a game chat gets friendly')});
+        at(t+=500,function(){msgs.appendChild(el('div','kin','ur so fun to play with'))});
+        at(t+=1600,function(){msgs.appendChild(el('div','kout','haha thx'))});
+        var dots; at(t+=1300,function(){dots=el('div','kin','<span class="kdots"><i></i><i></i><i></i></span>');msgs.appendChild(dots)});
+        at(t+=1500,function(){dots.textContent='where do u live? we should hang out';say('1','Then asks where your kid lives')});
+        at(t+=2200,function(){scr.classList.add('kb','typing');say('2','Your kid starts typing their address','alert')});
+        t+=700; TYPED.split('').forEach(function(ch,i){at(t+=(ch===' '?110:85),function(){setText(TYPED.slice(0,i+1),true);key(ch)})});
+        at(t+=700,function(){scr.classList.add('nudge');scr.classList.remove('typing');say('3','Kite pauses it before it’s sent','alert')});
+        at(t+=3400,function(){say('3','And explains why, in a friendly way','alert')});
+        at(t+=3400,function(){rew.classList.add('tap')});
+        at(t+=300,function(){rew.classList.remove('tap');scr.classList.remove('nudge');scr.classList.add('typing');say('4','Your kid taps Rewrite')});
+        for(var n=TYPED.length;n>=0;n--){(function(n){at(t+=22,function(){setText(TYPED.slice(0,n),true)})})(n)}
+        t+=350; SAFE.split('').forEach(function(ch,i){at(t+=45,function(){setText(SAFE.slice(0,i+1))})});
+        at(t+=1400,function(){send.classList.add('tap')});
+        at(t+=200,function(){send.classList.remove('tap');scr.classList.remove('kb','typing');msgs.appendChild(el('div','kout',SAFE));setText('');say('4','A safer reply goes out. Nothing personal shared','good')});
+        at(t+=2600,function(){msgs.appendChild(el('div','kok','✓ Good call! 8 of 10 towards Independent'));say('5','Good calls earn them more privacy','good')});
+        at(t+=7000,function(){cap.classList.add('swap')});
+        at(t+=900,play);
       }
       function go(){if(c.classList.contains('go'))return;c.classList.add('go');
         setTimeout(function(){c.classList.add('settled')},3300);
-        if(still)staticFrame();else setTimeout(play,2600)}
+        if(still)staticFrame();else setTimeout(play,2400)}
       if('IntersectionObserver' in window){new IntersectionObserver(function(es,o){if(es[0].isIntersecting){go();o.disconnect()}},{threshold:.15}).observe(c)}else go()
       })();</script>
     </div>

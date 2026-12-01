@@ -9,7 +9,7 @@ def make_client(tmp_path):
     return TestClient(m.app), m
 
 GOOD = {"name": "Sarah", "email": "Sarah@Example.com", "kid_age": "13",
-        "worry": "AI chatbots", "devices": ["iPad", "iPhone"], "website": ""}
+        "worry": "AI chatbots", "language": "Both", "devices": ["iPad", "iPhone"], "website": ""}
 
 def test_page_serves(tmp_path):
     c, _ = make_client(tmp_path)
@@ -28,7 +28,7 @@ def test_signup_saved_and_deduped(tmp_path):
 
 def test_validation(tmp_path):
     c, _ = make_client(tmp_path)
-    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"devices": ["Nokia"]}, {"devices": []}, {"devices": "iPhone"}]:
+    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"devices": ["Nokia"]}, {"devices": []}, {"devices": "iPhone"}, {"language": "French"}, {"language": ""}]:
         r = c.post("/api/waitlist", json={**GOOD, **bad})
         assert r.status_code == 400 and isinstance(r.json()["detail"], str)
 
@@ -69,3 +69,28 @@ def test_devices_stored_and_counted(tmp_path):
     assert '"iPhone, iPad"' in csv and ",Android," in csv
     page = c.get("/admin?token=secret-token").text
     assert "<td>iPhone</td><td>2</td>" in page and "<td>iPad</td><td>1</td>" in page
+
+def test_spanish_pages(tmp_path):
+    c, _ = make_client(tmp_path)
+    r = c.get("/es")
+    assert r.status_code == 200 and '<html lang="es">' in r.text and "Únete a la lista de espera" in r.text
+    assert 'href="/es/privacy"' in r.text and 'data-k="ñ"' in r.text
+    for path in ("/es/privacy", "/es/terms"):
+        r = c.get(path)
+        assert r.status_code == 200 and "{{" not in r.text and "responde a cualquier correo de kite" in r.text.lower()
+    assert 'href="/es"' in c.get("/").text
+
+def test_spanish_errors_and_language_saved(tmp_path):
+    c, _ = make_client(tmp_path)
+    r = c.post("/api/waitlist", json={**GOOD, "name": "", "lang": "es"})
+    assert r.status_code == 400 and r.json()["detail"] == "Escribe tu nombre."
+    assert c.post("/api/waitlist", json={**GOOD, "lang": "es", "language": "Spanish"}).status_code == 200
+    csv = c.get("/admin/signups.csv?token=secret-token").text
+    assert csv.splitlines()[0].endswith("language,source") and ",Spanish," in csv
+    assert "<td>Spanish</td><td>1</td>" in c.get("/admin?token=secret-token").text
+
+def test_spanish_page_is_up_to_date():
+    import subprocess, sys, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    out = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import build_es; print(build_es.build() == open('app/static/index_es.html', encoding='utf-8').read())"], cwd=root, capture_output=True, text=True)
+    assert out.stdout.strip() == "True", out.stderr or "index_es.html is stale: run python tools/build_es.py"

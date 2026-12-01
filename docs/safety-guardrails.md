@@ -99,3 +99,28 @@ Expert-graded. Every model or prompt change re-runs the full library, and any dr
 | At scale | SOC 2 / ISO 27001 | Security assurance | Auditor of choice |
 
 Pick **one** Safe Harbor (kidSAFE or PRIVO) after comparing quotes and scope.
+
+## 6. Languages: English and Spanish from day one
+
+Kite ships bilingual. Spanish is a launch requirement, not a later add-on.
+
+**L1. Two languages, set separately.** The child's keyboard and coaching language (English, Spanish, or auto-detect) and the parent app language are independent settings. Bilingual families are common.
+
+**L2. Code-switching.** Detection and coaching must handle children mixing English and Spanish in one message ("vivo en 42 Maple St, come over").
+
+**L3. Hard rules in both languages (G2).** Spanish detection for:
+- addresses (calle/avenida formats)
+- phone numbers
+- school names
+- meet-up phrasing ("¿quedamos?", "nos vemos en…")
+- self-harm language and teen slang across regional variants
+
+**L4. Safety wording in both languages.** Fixed safety messages and the self-harm protocol (G3) are written in Spanish by, or reviewed by, a Spanish-speaking child-safety expert, not machine-translated. The 988 Lifeline offers Spanish support; say so.
+
+**L5. Eval library in both languages (R1).** The Spanish scenarios match the English ones in coverage, including code-switched cases. Release gates apply per language.
+
+**L6. Spanish keyboard layout.** Includes ñ, accented vowels (long-press), ¿ and ¡, and Spanish autocorrect.
+
+**L7. Disclosures and consent in Spanish.** The AI disclosure (G1), parental consent (P1), privacy policy and alerts are all available in Spanish.
+
+**Website:** English is the default at `/`, Spanish is at `/es`, and the EN/ES switch is in the header. The Spanish page is generated from the English one by `tools/build_es.py` using `i18n/es.py`. A test fails if it's out of date. Have a native speaker review the Spanish copy before promoting it.

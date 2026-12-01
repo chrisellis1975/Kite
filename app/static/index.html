@@ -8,6 +8,8 @@
 <meta property="og:title" content="Kite — an AI guide in your child’s keyboard">
 <meta property="og:description" content="Real-time help in every app. Full view at first, stepping back as they earn it.">
 <meta property="og:type" content="website">
+<link rel="alternate" hreflang="en" href="/">
+<link rel="alternate" hreflang="es" href="/es">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='rotate(-16 60 58)'%3E%3Cpath d='M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z' fill='%231F6FE5' stroke='%231F6FE5' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='52' r='5.5' fill='white'/%3E%3Ccircle cx='60' cy='52' r='5.5' fill='white'/%3E%3Ccircle cx='73' cy='52' r='5.5' fill='white'/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +31,9 @@ html{scroll-behavior:smooth}
 .pill input:checked+span{background:#1F6FE5;border-color:#1F6FE5;color:#FFFFFF}
 .pill input:focus-visible+span{outline:2px solid #1F6FE5;outline-offset:2px}
 #join-btn[disabled]{opacity:.6;cursor:wait}
+.lang{display:flex;gap:2px;padding:3px;border-radius:999px;background:#FFFFFF;border:1px solid #D7E2F4}
+.lang a{min-width:34px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#5B6B82;text-decoration:none}
+.lang a.on{background:#1F6FE5;color:#FFFFFF}
 #menu{position:fixed;inset:0;z-index:1000}
 body.menu-open .cine{visibility:hidden}
 </style>
@@ -42,6 +47,7 @@ body.menu-open .cine{visibility:hidden}
       <span style="font-family: Outfit, sans-serif; font-size: 54px; font-weight: 600; line-height: 1; letter-spacing: -1.6px; color: #1F6FE5">kite<span style="color: #FF7A1A">.</span></span>
     </a>
     <div style="display: flex; align-items: center; gap: 12px">
+      <nav class="lang" aria-label="Language"><a href="/" lang="en" class="on" aria-current="page">EN</a><a href="/es" lang="es" hreflang="es">ES</a></nav>
       <a href="#waitlist" class="hide-sm" style="height: 48px; padding: 0 22px; border-radius: 24px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; font-weight: 800; font-size: 15px">Join the waitlist</a>
       <button type="button" id="menu-open" aria-controls="menu" aria-expanded="false" aria-label="Open menu" style="width: 52px; height: 52px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
         <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="17" r="3.6" fill="#14213D"/><circle cx="17" cy="17" r="3.6" fill="#14213D"/><circle cx="27" cy="17" r="3.6" fill="#14213D"/></svg>
@@ -465,6 +471,10 @@ body.menu-open .cine{visibility:hidden}
         <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Kite is designed for children 10 to 15, the years when a first phone, social apps and AI chatbots arrive.</p>
       </details>
       <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Will Kite be available in Spanish?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Yes. Kite is being built for English and Spanish from the start, including children who switch between both in the same message. Your child’s keyboard and your parent app can each use their own language.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
         <summary style="font-size: 17px; font-weight: 800">Does it work on iPad and Android?</summary>
         <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Yes on iPad. Kite is launching on iPhone and iPad first, and Android is planned.</p>
       </details>
@@ -483,8 +493,9 @@ body.menu-open .cine{visibility:hidden}
       <form id="waitlist-form" class="form-grid" novalidate style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 24px; border-radius: 24px; background: #FFFFFF; color: #14213D; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Your first name<input class="fld" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="e.g. Sarah" required></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Email<input class="fld" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@email.com" required></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Your child’s age<select class="fld" name="kid_age" required><option value="">Choose age</option><option>Under 10</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>Over 15</option></select></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Biggest worry<select class="fld" name="worry" required><option value="">Choose one</option><option>Strangers contacting them</option><option>AI chatbots</option><option>Bullying or mean messages</option><option>Oversharing personal info</option><option>Something else</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Your child’s age<select class="fld" name="kid_age" required><option value="">Choose age</option><option value="Under 10">Under 10</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="Over 15">Over 15</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Biggest worry<select class="fld" name="worry" required><option value="">Choose one</option><option value="Strangers contacting them">Strangers contacting them</option><option value="AI chatbots">AI chatbots</option><option value="Bullying or mean messages">Bullying or mean messages</option><option value="Oversharing personal info">Oversharing personal info</option><option value="Something else">Something else</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Preferred language<select class="fld" name="language" required><option value="">Choose one</option><option value="English">English</option><option value="Spanish">Spanish</option><option value="Both">Both</option></select></label>
         <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
           <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Their devices <span style="font-weight: 600; color: #5B6B82">(tick all that apply)</span></legend>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">

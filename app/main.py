@@ -34,6 +34,31 @@ WORRIES = {
     "Something else",
 }
 DEVICES = ["iPhone", "iPad", "Android", "None yet"]  # stored comma-separated in the "phone" column
+LANGUAGES = ["English", "Spanish", "Both"]
+
+# Validation messages shown on the sign-up form, by page language.
+MSG = {
+    "en": {
+        "generic": "Something went wrong. Please try again.",
+        "name": "Please add your first name.",
+        "email": "Please check your email address.",
+        "age": "Please choose your child’s age.",
+        "worry": "Please choose your biggest worry.",
+        "language": "Please choose your preferred language.",
+        "devices": "Please choose at least one device.",
+        "rate": "Too many tries. Please wait a bit and try again.",
+    },
+    "es": {
+        "generic": "Algo salió mal. Inténtalo de nuevo.",
+        "name": "Escribe tu nombre.",
+        "email": "Revisa tu correo electrónico.",
+        "age": "Elige la edad de tu hijo.",
+        "worry": "Elige tu mayor preocupación.",
+        "language": "Elige tu idioma preferido.",
+        "devices": "Elige al menos un dispositivo.",
+        "rate": "Demasiados intentos. Espera un poco y vuelve a intentarlo.",
+    },
+}
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 RATE_LIMIT = 10          # sign-ups per IP
@@ -63,6 +88,9 @@ def init_db() -> None:
                 updated_at TEXT NOT NULL DEFAULT (datetime('now'))
             )"""
         )
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(signups)")}
+        if "language" not in cols:
+            conn.execute("ALTER TABLE signups ADD COLUMN language TEXT")
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -84,14 +112,24 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/es", include_in_schema=False)
+def index_es():
+    return FileResponse(STATIC / "index_es.html")
+
+
 def legal_page(name: str) -> HTMLResponse:
     html = (STATIC / f"{name}.html").read_text(encoding="utf-8")
     link = '<a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>'
     if CONTACT_EMAIL:
         html = html.replace("{{CONTACT_EMAIL}}", CONTACT_EMAIL)
     else:
-        html = html.replace("email " + link, "reply to any email from Kite")
-        html = html.replace("Email " + link, "Reply to any email from Kite")
+        for before, after in [
+            ("email " + link, "reply to any email from Kite"),
+            ("Email " + link, "Reply to any email from Kite"),
+            ("escríbenos a " + link, "responde a cualquier correo de Kite"),
+            ("Escríbenos a " + link, "Responde a cualquier correo de Kite"),
+        ]:
+            html = html.replace(before, after)
     return HTMLResponse(html)
 
 
@@ -103,6 +141,16 @@ def privacy():
 @app.get("/terms", include_in_schema=False)
 def terms():
     return legal_page("terms")
+
+
+@app.get("/es/privacy", include_in_schema=False)
+def privacy_es():
+    return legal_page("privacy_es")
+
+
+@app.get("/es/terms", include_in_schema=False)
+def terms_es():
+    return legal_page("terms_es")
 
 
 @app.get("/healthz", include_in_schema=False)
@@ -135,9 +183,10 @@ async def join_waitlist(request: Request):
     try:
         body = await request.json()
     except Exception:
-        bad("Something went wrong. Please try again.")
+        bad(MSG["en"]["generic"])
     if not isinstance(body, dict):
-        bad("Something went wrong. Please try again.")
+        bad(MSG["en"]["generic"])
+    m = MSG["es"] if body.get("lang") == "es" else MSG["en"]
 
     # Honeypot: real people never fill this in. Pretend it worked.
     if str(body.get("website", "")).strip():
@@ -147,6 +196,7 @@ async def join_waitlist(request: Request):
     email = str(body.get("email", "")).strip().lower()[:200]
     kid_age = str(body.get("kid_age", ""))
     worry = str(body.get("worry", ""))
+    language = str(body.get("language", ""))
     raw = body.get("devices")
     if raw is None and body.get("phone"):          # older form field
         raw = [body.get("phone")]
@@ -154,29 +204,31 @@ async def join_waitlist(request: Request):
     devices = [d for d in DEVICES if d in {str(x) for x in picked}]
 
     if not name:
-        bad("Please add your first name.")
+        bad(m["name"])
     if not EMAIL_RE.match(email):
-        bad("Please check your email address.")
+        bad(m["email"])
     if kid_age not in AGES:
-        bad("Please choose your child’s age.")
+        bad(m["age"])
     if worry not in WORRIES:
-        bad("Please choose your biggest worry.")
+        bad(m["worry"])
+    if language not in LANGUAGES:
+        bad(m["language"])
     if not devices or len(devices) != len({str(x) for x in picked}):
-        bad("Please choose at least one device.")
+        bad(m["devices"])
     phone = ", ".join(devices)
 
     if rate_limited(client_ip(request)):
-        raise HTTPException(status_code=429, detail="Too many tries. Please wait a bit and try again.")
+        raise HTTPException(status_code=429, detail=m["rate"])
 
     source = (request.headers.get("referer") or "")[:300]
     with closing(db()) as conn, conn:
         conn.execute(
-            """INSERT INTO signups (email, name, kid_age, worry, phone, source)
-               VALUES (?, ?, ?, ?, ?, ?)
+            """INSERT INTO signups (email, name, kid_age, worry, phone, language, source)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET
                  name=excluded.name, kid_age=excluded.kid_age, worry=excluded.worry,
-                 phone=excluded.phone, updated_at=datetime('now')""",
-            (email, name, kid_age, worry, phone, source),
+                 phone=excluded.phone, language=excluded.language, updated_at=datetime('now')""",
+            (email, name, kid_age, worry, phone, language, source),
         )
     return {"ok": True}
 
@@ -192,11 +244,11 @@ def export_csv(request: Request):
     require_admin(request)
     with closing(db()) as conn:
         rows = conn.execute(
-            "SELECT created_at, name, email, kid_age, worry, phone, source FROM signups ORDER BY id"
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source FROM signups ORDER BY id"
         ).fetchall()
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "devices", "source"])
+    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "devices", "language", "source"])
     for r in rows:
         w.writerow([r[k] for k in r.keys()])
     return Response(
@@ -215,7 +267,7 @@ def admin_summary(request: Request):
             col: conn.execute(
                 f"SELECT {col} AS k, COUNT(*) AS n FROM signups GROUP BY {col} ORDER BY n DESC"
             ).fetchall()
-            for col in ("kid_age", "worry")
+            for col in ("kid_age", "worry", "language")
         }
         device_rows = conn.execute("SELECT phone FROM signups").fetchall()
     counts = {d: 0 for d in DEVICES}
@@ -225,7 +277,7 @@ def admin_summary(request: Request):
                 counts[d] += 1
     groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
     def table(title, rows):
-        items = "".join(f"<tr><td>{r['k']}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
+        items = "".join(f"<tr><td>{r['k'] or 'Not asked'}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
         return f"<h2>{title}</h2><table>{items}</table>"
     token = request.query_params.get("token", "")
     html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
@@ -235,7 +287,7 @@ h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;b
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
 <p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
-{table("Biggest worry", groups["worry"])}{table("Child’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}"""
+{table("Biggest worry", groups["worry"])}{table("Child’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
     return HTMLResponse(html)
 
 

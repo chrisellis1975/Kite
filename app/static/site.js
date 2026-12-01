@@ -1,4 +1,30 @@
 (function () {
+  var LANG = (document.documentElement.lang || 'en').slice(0, 2) === 'es' ? 'es' : 'en';
+  var T = {
+    en: {
+      name: 'Please add your first name.',
+      email: 'Please check your email address.',
+      age: 'Please choose your child’s age.',
+      worry: 'Please choose your biggest worry.',
+      language: 'Please choose your preferred language.',
+      devices: 'Please choose at least one device.',
+      joining: 'Joining…',
+      join: 'Join the waitlist',
+      error: 'Something went wrong. Please try again.'
+    },
+    es: {
+      name: 'Escribe tu nombre.',
+      email: 'Revisa tu correo electrónico.',
+      age: 'Elige la edad de tu hijo.',
+      worry: 'Elige tu mayor preocupación.',
+      language: 'Elige tu idioma preferido.',
+      devices: 'Elige al menos un dispositivo.',
+      joining: 'Enviando…',
+      join: 'Únete a la lista de espera',
+      error: 'Algo salió mal. Inténtalo de nuevo.'
+    }
+  }[LANG];
+
   // Menu
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menu-open');
@@ -37,32 +63,35 @@
       email: (data.get('email') || '').trim(),
       kid_age: data.get('kid_age') || '',
       worry: data.get('worry') || '',
+      language: data.get('language') || '',
       devices: data.getAll('devices'),
-      website: data.get('website') || ''
+      website: data.get('website') || '',
+      lang: LANG
     };
-    if (!payload.name) return showError('Please add your first name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError('Please check your email address.');
-    if (!payload.kid_age) return showError('Please choose your child’s age.');
-    if (!payload.worry) return showError('Please choose your biggest worry.');
-    if (!payload.devices.length) return showError('Please choose at least one device.');
+    if (!payload.name) return showError(T.name);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError(T.email);
+    if (!payload.kid_age) return showError(T.age);
+    if (!payload.worry) return showError(T.worry);
+    if (!payload.language) return showError(T.language);
+    if (!payload.devices.length) return showError(T.devices);
 
     btn.disabled = true;
-    btn.textContent = 'Joining…';
+    btn.textContent = T.joining;
     fetch('/api/waitlist', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
-        if (!res.ok) throw new Error(body.detail || 'Something went wrong. Please try again.');
+        if (!res.ok) throw new Error(body.detail || T.error);
       });
     }).then(function () {
       form.hidden = true;
       joined.hidden = false;
     }).catch(function (e2) {
-      showError(typeof e2.message === 'string' ? e2.message : 'Something went wrong. Please try again.');
+      showError(typeof e2.message === 'string' ? e2.message : T.error);
       btn.disabled = false;
-      btn.textContent = 'Join the waitlist';
+      btn.textContent = T.join;
     });
   });
 })();

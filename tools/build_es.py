@@ -15,7 +15,7 @@ from i18n.es import ATTR, JS, TEXT  # noqa: E402
 KEEP = {  # text that stays the same in Spanish
     "kite", "N", "new_friend_22", "ok", "EN", "ES", "1.4M", "Snapchat", "Instagram", "Discord", "WhatsApp",
     "iMessage", "ChatGPT", "iPhone", "iPad", "Android", "Common Sense Media, 2025", "NCMEC CyberTipline, 2025",
-    "Pew Research Center, 2022", "@kite_app.ai", "Family Online Safety Institute, 2026", "© 2026 Kite ·",
+    "Pew Research Center, 2022", "@kite_app.ai", "Block Sky", "Sunset", "Glow Cave", "Pixel Grove", "Family Online Safety Institute, 2026", "© 2026 Kite ·",
 }
 
 

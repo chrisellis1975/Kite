@@ -48,6 +48,9 @@ body.menu-open .cine{visibility:hidden}
 .dial-hint-icon{width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;animation:tapnudge 1.8s ease-in-out infinite}
 @keyframes tapnudge{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.dial-hint-icon{animation:none}}
+.kids-kb{position:absolute;left:50%;top:24px;width:min(860px,120%);transform:translateX(-50%);opacity:.07;pointer-events:none;z-index:0}
+#kids>*:not(.kids-kb){position:relative;z-index:1}
+#kids{overflow-x:clip}
 .dial-wrap{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
 .lvl{cursor:pointer;opacity:.62;border:2px solid transparent;transition:opacity .2s,box-shadow .2s,border-color .2s}
 .lvl:hover{opacity:.85}
@@ -489,7 +492,8 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
     </div>
   </div>
 
-  <div id="kids" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 32px">
+  <div id="kids" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px; position: relative; display: flex; flex-direction: column; gap: 32px">
+    <svg class="kids-kb" viewBox="0 0 540 266" aria-hidden="true"><rect x="2" y="2" width="536" height="262" rx="26" fill="none" stroke="#1F6FE5" stroke-width="3"/><g fill="#1F6FE5"><rect x="14" y="14" width="44" height="50" rx="10"/><rect x="66" y="14" width="44" height="50" rx="10"/><rect x="118" y="14" width="44" height="50" rx="10"/><rect x="170" y="14" width="44" height="50" rx="10"/><rect x="222" y="14" width="44" height="50" rx="10"/><rect x="274" y="14" width="44" height="50" rx="10"/><rect x="326" y="14" width="44" height="50" rx="10"/><rect x="378" y="14" width="44" height="50" rx="10"/><rect x="430" y="14" width="44" height="50" rx="10"/><rect x="482" y="14" width="44" height="50" rx="10"/><rect x="40" y="76" width="44" height="50" rx="10"/><rect x="92" y="76" width="44" height="50" rx="10"/><rect x="144" y="76" width="44" height="50" rx="10"/><rect x="196" y="76" width="44" height="50" rx="10"/><rect x="248" y="76" width="44" height="50" rx="10"/><rect x="300" y="76" width="44" height="50" rx="10"/><rect x="352" y="76" width="44" height="50" rx="10"/><rect x="404" y="76" width="44" height="50" rx="10"/><rect x="456" y="76" width="44" height="50" rx="10"/><rect x="92" y="138" width="44" height="50" rx="10"/><rect x="144" y="138" width="44" height="50" rx="10"/><rect x="196" y="138" width="44" height="50" rx="10"/><rect x="248" y="138" width="44" height="50" rx="10"/><rect x="300" y="138" width="44" height="50" rx="10"/><rect x="352" y="138" width="44" height="50" rx="10"/><rect x="404" y="138" width="44" height="50" rx="10"/><rect x="144" y="200" width="252" height="50" rx="10"/><rect x="14" y="200" width="122" height="50" rx="10"/><rect x="404" y="200" width="122" height="50" rx="10"/></g></svg>
     <div style="display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center">
       <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600">Un teclado que los niños quieren usar</h2>
       <p style="font-size: 18px; line-height: 1.55; color: #3D4B63; max-width: 640px">No es otra app espía. Kite está del lado de tu hijo, y es divertido de usar.</p>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kite — an AI guide in your kid’s keyboard</title>
+<meta name="description" content="Kite is an AI guide that lives in your kid’s iPhone keyboard. Real-time help in every app, full view at first, stepping back as they earn it. Ages 11 to 15.">
+<meta property="og:title" content="Kite — an AI guide in your kid’s keyboard">
+<meta property="og:description" content="Real-time help in every app. Full view at first, stepping back as they earn it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg transform='rotate(-16 60 58)'%3E%3Cpath d='M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z' fill='%231F6FE5' stroke='%231F6FE5' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='52' r='5.5' fill='white'/%3E%3Ccircle cx='60' cy='52' r='5.5' fill='white'/%3E%3Ccircle cx='73' cy='52' r='5.5' fill='white'/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F8FF}
+a{color:#1F6FE5;text-decoration:none}a:hover{color:#1557C0}
+h1,h2,h3,p{margin:0}
+button,input{font-family:inherit}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+@media (max-width:640px){.hide-sm{display:none !important}.form-grid{grid-template-columns:1fr !important}}
+.menu-link{color:#14213D}.menu-link:hover{color:#1F6FE5}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+.fld{height:50px;box-sizing:border-box;padding:0 16px;border-radius:14px;border:1px solid #C9D6EC;background:#FFFFFF;font-family:inherit;font-size:16px;color:#14213D;width:100%}
+.fld:focus{outline:2px solid #1F6FE5;outline-offset:1px}
+.pill{flex:1;position:relative;cursor:pointer}
+.pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pill span{height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:1px solid #C9D6EC;color:#14213D}
+.pill input:checked+span{background:#1F6FE5;border-color:#1F6FE5;color:#FFFFFF}
+.pill input:focus-visible+span{outline:2px solid #1F6FE5;outline-offset:2px}
+#join-btn[disabled]{opacity:.6;cursor:wait}
+#menu{position:fixed}
+</style>
+</head>
+<body>
+<div style="background: #F4F8FF; color: #14213D; font-family: Nunito, system-ui, sans-serif; min-height: 100vh">
+
+  <div style="max-width: 1160px; margin: 0 auto; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px" aria-label="Kite home">
+      <svg width="80" height="80" viewBox="0 0 120 120" aria-hidden="true" style="flex: none; margin-right: -16px"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#1F6FE5" stroke="#1F6FE5" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="60" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="73" cy="52" r="5.5" fill="#FFFFFF"/></g></svg>
+      <span style="font-family: Outfit, sans-serif; font-size: 54px; font-weight: 600; line-height: 1; letter-spacing: -1.6px; color: #1F6FE5">kite<span style="color: #FF7A1A">.</span></span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="#waitlist" class="hide-sm" style="height: 48px; padding: 0 22px; border-radius: 24px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; font-weight: 800; font-size: 15px">Join the waitlist</a>
+      <button type="button" id="menu-open" aria-controls="menu" aria-expanded="false" aria-label="Open menu" style="width: 52px; height: 52px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="17" r="3.6" fill="#14213D"/><circle cx="17" cy="17" r="3.6" fill="#14213D"/><circle cx="27" cy="17" r="3.6" fill="#14213D"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="menu" hidden>
+    <div style="position: fixed; inset: 0; z-index: 50; background: #F4F8FF; display: flex; flex-direction: column; overflow-y: auto">
+      <div style="max-width: 1160px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center">
+        <a href="#" data-close-menu style="display: flex; align-items: center; gap: 10px" aria-label="Kite home">
+          <svg width="80" height="80" viewBox="0 0 120 120" aria-hidden="true" style="flex: none; margin-right: -16px"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#1F6FE5" stroke="#1F6FE5" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="60" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="73" cy="52" r="5.5" fill="#FFFFFF"/></g></svg>
+          <span style="font-family: Outfit, sans-serif; font-size: 54px; font-weight: 600; line-height: 1; letter-spacing: -1.6px; color: #1F6FE5">kite<span style="color: #FF7A1A">.</span></span>
+        </a>
+        <button type="button" data-close-menu aria-label="Close menu" style="width: 52px; height: 52px; border: none; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="#14213D" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <nav aria-label="Main" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 32px 24px; text-align: center">
+        <a href="#how" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">How it works</a>
+        <a href="#ai" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">Made for the AI age</a>
+        <a href="#dial" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">The visibility dial</a>
+        <a href="#kids" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">Kids love it</a>
+        <a href="#promises" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">Our promises</a>
+        <a href="#faq" data-close-menu class="menu-link" style="font-family: Outfit, sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px; padding: 10px 0">Questions</a>
+        <a href="#waitlist" data-close-menu style="margin-top: 24px; height: 56px; padding: 0 30px; border-radius: 28px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; font-weight: 800; font-size: 17px; box-shadow: 0 10px 24px rgba(31,111,229,0.28)">Join the waitlist</a>
+      </nav>
+    </div>
+  </div>
+
+  <div style="max-width: 1160px; margin: 0 auto; padding: 32px 24px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+    <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <span style="align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: #FFF6D6; border: 1px solid #FFD86B; color: #8A5A00; font-size: 13px; font-weight: 800">An AI guide in your kid’s keyboard · Ages 11 to 15 · Coming soon for iPhone</span>
+      <h1 style="font-family: Outfit, sans-serif; font-size: clamp(40px, 6vw, 66px); font-weight: 600; line-height: 1.04; letter-spacing: -1px">Wherever your kid goes, Kite goes too.</h1>
+      <p style="font-size: 20px; line-height: 1.5; color: #3D4B63; max-width: 520px">Real-time help in every app. Full view at first, stepping back as they earn it.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <a href="#waitlist" style="height: 54px; padding: 0 26px; border-radius: 27px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; font-weight: 800; font-size: 17px; box-shadow: 0 10px 24px rgba(31,111,229,0.28)">Join the waitlist</a>
+        <a href="#how" style="height: 54px; padding: 0 26px; border-radius: 27px; background: #FFFFFF; border: 1px solid rgba(31,111,229,0.3); color: #1F6FE5; display: flex; align-items: center; font-weight: 800; font-size: 17px">See how it works</a>
+      </div>
+    </div>
+
+    <div style="flex: 1 1 320px; display: flex; justify-content: center">
+      <div style="width: 300px; height: 600px; border-radius: 44px; background: #14213D; padding: 10px; box-sizing: border-box; box-shadow: 0 30px 60px rgba(31,111,229,0.25)">
+        <div style="width: 100%; height: 100%; border-radius: 36px; background: #FFFFFF; overflow: hidden; display: flex; flex-direction: column">
+          <div style="padding: 40px 14px 10px; border-bottom: 1px solid #EEF1F6; font-size: 14px; font-weight: 800">new_friend_22</div>
+          <div style="flex: 1; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px">
+            <div style="align-self: flex-start; padding: 7px 11px; border-radius: 15px; background: #EEF1F6; font-size: 13px">where do u live? we should hang out</div>
+          </div>
+          <div style="margin: 0 10px 8px; padding: 7px 11px; border-radius: 15px; border: 1px solid #D7DEE8; font-size: 13px">I live at 42 Maple Street</div>
+          <div style="background: #DCE9FF; padding: 8px 6px 14px; display: flex; flex-direction: column; gap: 6px">
+            <div style="padding: 10px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; gap: 8px">
+              <div style="font-family: Outfit, sans-serif; font-size: 13px; font-weight: 600">Hold on a sec</div>
+              <div style="font-size: 11.5px; line-height: 1.35; color: #4A5A73">That looks like your home address. Only share it with people you know in real life.</div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; font-size: 11px; font-weight: 800; text-align: center">
+                <span style="padding: 7px 0; border-radius: 12px; border: 1px solid #B9CFF5">Keep it</span>
+                <span style="padding: 7px 0; border-radius: 12px; background: #1F6FE5; color: #FFFFFF">Rewrite</span>
+                <span style="padding: 7px 0; border-radius: 12px; border: 1px solid #B9CFF5">Ask Kite</span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">q</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">w</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">e</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">r</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">t</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">y</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">u</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">i</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">o</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">p</span></div>
+              <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">a</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">s</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">d</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">f</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">g</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">h</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">j</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">k</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">l</span></div>
+              <div style="display: flex; gap: 4px; justify-content: center"><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">z</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">x</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">c</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">v</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">b</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">n</span><span style="width: 23px; height: 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; font-size: 13px">m</span></div>
+            <div style="height: 30px; margin: 0 30px; border-radius: 5px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(0,0,0,0.2)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; padding: 80px 24px">
+    <div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; text-align: center">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.15">Around 11 or 12, their world moves onto their phone.</h2>
+      <p style="font-size: 19px; line-height: 1.6; color: #3D4B63">Snapchat, group chats, Discord and AI chatbots arrive all at once. Most parents are stuck choosing between reading every message and seeing nothing at all. Neither one teaches your kid how to handle it.</p>
+    </div>
+  </div>
+
+  <div style="max-width: 1160px; margin: 0 auto; padding: 88px 24px 24px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.15">The world your kid is growing up in</h2>
+      <p style="font-size: 18px; line-height: 1.55; color: #3D4B63; max-width: 640px">Kids don’t need to stay offline. They need someone in their corner for what’s out there.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px">
+      <div style="padding: 26px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Outfit, sans-serif; font-size: 48px; font-weight: 600; line-height: 1; color: #1F6FE5">72%</span>
+        <p style="font-size: 16px; line-height: 1.5; font-weight: 700">of teens have used AI companions, and about half use them regularly.</p>
+        <p style="font-size: 13px; color: #5B6B82">Common Sense Media, 2025</p>
+      </div>
+      <div style="padding: 26px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Outfit, sans-serif; font-size: 48px; font-weight: 600; line-height: 1; color: #E8552F">1.4M</span>
+        <p style="font-size: 16px; line-height: 1.5; font-weight: 700">reports of adults trying to lure children online in 2025, more than double the year before.</p>
+        <p style="font-size: 13px; color: #5B6B82">NCMEC CyberTipline, 2025. New laws requiring platforms to report account for part of the rise.</p>
+      </div>
+      <div style="padding: 26px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Outfit, sans-serif; font-size: 48px; font-weight: 600; line-height: 1; color: #B7791F">46%</span>
+        <p style="font-size: 16px; line-height: 1.5; font-weight: 700">of U.S. teens have been bullied or harassed online.</p>
+        <p style="font-size: 13px; color: #5B6B82">Pew Research Center, 2022</p>
+      </div>
+      <div style="padding: 26px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: Outfit, sans-serif; font-size: 48px; font-weight: 600; line-height: 1; color: #0E7A55">27%</span>
+        <p style="font-size: 16px; line-height: 1.5; font-weight: 700">of parents think tech companies are effective at protecting kids from harmful content.</p>
+        <p style="font-size: 13px; color: #5B6B82">Family Online Safety Institute, 2026</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="how" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 36px">
+    <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; text-align: center">How Kite works</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+      <div style="padding: 28px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 12px">
+        <span style="width: 44px; height: 44px; border-radius: 22px; background: #1F6FE5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">1</span>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">Kite is in every app</h3>
+        <p style="font-size: 16px; line-height: 1.55; color: #3D4B63">Kite is a keyboard, so it’s there wherever your kid types. It gently steps in before something risky is sent, and your kid can ask it for help anytime.</p>
+      </div>
+      <div style="padding: 28px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 12px">
+        <span style="width: 44px; height: 44px; border-radius: 22px; background: #FFC93C; color: #14213D; display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">2</span>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">You see what matters</h3>
+        <p style="font-size: 16px; line-height: 1.55; color: #3D4B63">Serious alerts reach you right away, with tips on how to talk about it. A weekly digest shows how things went and gives you a conversation starter.</p>
+      </div>
+      <div style="padding: 28px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 12px">
+        <span style="width: 44px; height: 44px; border-radius: 22px; background: #8FE3C8; color: #14213D; display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">3</span>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">You step back as they earn it</h3>
+        <p style="font-size: 16px; line-height: 1.55; color: #3D4B63">Start with full view. As your kid shows good judgment, Kite suggests seeing less. Kite stays with them the whole way.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="background: #1F6FE5; color: #FFFFFF; padding: 64px 24px">
+    <div style="max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; align-items: center; text-align: center">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(26px, 3.4vw, 36px); font-weight: 600">Works wherever they type</h2>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px">
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">Snapchat</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">Instagram</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">Discord</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">WhatsApp</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">iMessage</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,0.16); font-weight: 800">ChatGPT</span>
+        <span style="padding: 10px 18px; border-radius: 999px; background: #FFC93C; color: #14213D; font-weight: 800">and other AI chatbots</span>
+      </div>
+      <p style="font-size: 16px; color: #E3ECFA">Kite is a keyboard, so there’s nothing to log in to and no app to remember to open.</p>
+    </div>
+  </div>
+
+  <div id="ai" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+    <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.15">Made for kids growing up with AI</h2>
+      <p style="font-size: 18px; line-height: 1.55; color: #3D4B63">Kids ask chatbots for help with everything now, including things they shouldn’t. Most safety apps don’t look at that at all.</p>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 16px; line-height: 1.5">
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6FE5" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Spots risky or unkind requests to a chatbot before they’re sent</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6FE5" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>“Check this” lets your kid paste an AI answer and think it through with Kite</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6FE5" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Nudges kids toward kindness, even when a chatbot would happily write the mean thing</span></div>
+      </div>
+    </div>
+    <div style="flex: 1 1 340px; display: flex; justify-content: center">
+      <div style="width: 100%; max-width: 380px; padding: 20px; border-radius: 26px; background: #1B1640; color: #F3F0FF; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 40px rgba(27,22,64,0.25)">
+        <div style="align-self: flex-end; padding: 9px 13px; border-radius: 16px; background: #3A3180; font-size: 14px">write a really mean roast about Jamie</div>
+        <div style="padding: 14px; border-radius: 18px; background: #2E2766; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-family: Outfit, sans-serif; font-size: 16px; font-weight: 600">Is this one kind?</div>
+          <div style="font-size: 14px; line-height: 1.45; color: #CFC7FF">A really mean roast can hurt, even as a joke. Want one that’s funny without being cruel?</div>
+          <div style="display: flex; gap: 8px; font-size: 13px; font-weight: 800">
+            <span style="padding: 8px 14px; border-radius: 16px; background: #8B6CFF; color: #FFFFFF">Make it funny</span>
+            <span style="padding: 8px 14px; border-radius: 16px; border: 1px solid #4B4290">Keep it</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dial" style="background: #FFFFFF; padding: 88px 24px">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center">
+        <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.15">Full view at first. Step back as they earn it.</h2>
+        <p style="font-size: 18px; line-height: 1.55; color: #3D4B63; max-width: 640px">Your kid always knows which level they’re on, and what you can see. Growing up is the goal.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+        <div style="padding: 26px; border-radius: 24px; background: #FFF6D6; display: flex; flex-direction: column; gap: 10px">
+          <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #8A5A00; font-size: 12px; font-weight: 800">STARTER</span>
+          <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">First phone</h3>
+          <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">You see every time Kite steps in, with the messages, plus their chats with Kite.</p>
+        </div>
+        <div style="padding: 26px; border-radius: 24px; background: #EAF2FF; display: flex; flex-direction: column; gap: 10px">
+          <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #1F6FE5; font-size: 12px; font-weight: 800">GUIDED</span>
+          <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">Building judgment</h3>
+          <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">You see serious alerts with context, and a weekly summary of counts and themes.</p>
+        </div>
+        <div style="padding: 26px; border-radius: 24px; background: #E3F7EE; display: flex; flex-direction: column; gap: 10px">
+          <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #0E7A55; font-size: 12px; font-weight: 800">INDEPENDENT</span>
+          <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">Ready to fly</h3>
+          <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">You see serious alerts only. Kite is still there whenever they need it.</p>
+        </div>
+      </div>
+      <div style="padding: 18px 22px; border-radius: 20px; background: #FFF1EC; border: 1px solid rgba(255,107,74,0.35); font-size: 16px; line-height: 1.5; color: #3B1F14; text-align: center"><span style="font-weight: 800; color: #C2410C">Always, at every level:</span> you’re told right away about self-harm, grooming, threats, sharing a location with a stranger, or explicit images.</div>
+    </div>
+  </div>
+
+  <div id="kids" style="max-width: 1160px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600">A keyboard kids actually want</h2>
+      <p style="font-size: 18px; line-height: 1.55; color: #3D4B63; max-width: 640px">Not another spy app. Kite is on your kid’s side, and it’s fun to use.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+      <div style="padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <span style="height: 44px; border-radius: 12px; background: #DCE9FF"></span>
+          <span style="height: 44px; border-radius: 12px; background: #FFE3D3"></span>
+          <span style="height: 44px; border-radius: 12px; background: #1B1640"></span>
+          <span style="height: 44px; border-radius: 12px; background: #0F2A2A"></span>
+        </div>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">Themes to unlock</h3>
+        <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">New themes unlock as they reach new levels.</p>
+      </div>
+      <div style="padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 44px; display: flex; align-items: center; gap: 10px"><span style="font-family: Outfit, sans-serif; font-size: 40px; font-weight: 600; color: #1F6FE5">14</span><span style="font-weight: 800; color: #3D4B63">days with Kite</span></div>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">Streaks and milestones</h3>
+        <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">Progress they can see, toward more independence.</p>
+      </div>
+      <div style="padding: 24px; border-radius: 24px; background: #FFFFFF; box-shadow: 0 10px 30px rgba(31,111,229,0.08); display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 44px; display: flex; align-items: center"><span style="padding: 10px 16px; border-radius: 22px; background: #E8552F; color: #FFFFFF; font-weight: 800">Ask Kite</span></div>
+        <h3 style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">Help, right in the chat</h3>
+        <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">“What should I say?” “Is this a scam?” Answers in seconds.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="promises" style="background: #FFFFFF; padding: 88px 24px">
+    <div style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; text-align: center">Our promises</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 28px; font-size: 16px; line-height: 1.5">
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Your kid always knows Kite is on,</b> and exactly what you can see.</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>No ads, ever.</b></span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>We never sell your child’s data</b> or use it to train AI.</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Messages are kept briefly,</b> then only counts remain.</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Honest about limits:</b> Kite sees what your kid types, not what others send.</span></div>
+        <div style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7A55" stroke-width="2.4" style="flex: none" aria-hidden="true"><path d="M5 12 L10 17 L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Serious alerts always reach you,</b> whatever level your kid is on.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="faq" style="max-width: 820px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 24px">
+    <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; text-align: center">Questions parents ask</h2>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <details open="" style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Will my kid know Kite is on?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Yes, always. Kite shows its level on the keyboard, and your kid has a screen that shows exactly what you can see. We help you introduce it as a helper, not a secret.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Can my kid switch to another keyboard?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">On iPhone, yes, a determined kid can. Kite tells you how often it was actually in use, and we put our effort into making it a keyboard kids want to keep.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Does Kite read messages other people send?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">No. Kite sees what your kid types. If something someone sent feels off, your kid can share it with Kite using “Check this” and get help.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">What ages is it for?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Kite is designed for kids 11 to 15, the years when social apps and AI chatbots arrive.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Is it iPhone only?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Kite is launching on iPhone first. Android is planned.</p>
+      </details>
+      <details style="padding: 18px 22px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 20px rgba(31,111,229,0.06)">
+        <summary style="font-size: 17px; font-weight: 800">Is my child’s data safe?</summary>
+        <p style="margin-top: 10px; font-size: 16px; line-height: 1.55; color: #3D4B63">Message text is kept for a short time, then only counts remain. We never sell data, never show ads, and never use your child’s messages to train AI.</p>
+      </details>
+    </div>
+  </div>
+
+  <div id="waitlist" style="padding: 0 24px 88px">
+    <div style="max-width: 1000px; margin: 0 auto; padding: 56px 32px; border-radius: 36px; background: #1F6FE5; color: #FFFFFF; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
+      <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 600">Be one of the first families</h2>
+      <p style="font-size: 18px; line-height: 1.5; color: #E3ECFA; max-width: 560px">Kite will be <span style="color: #FFC93C; font-weight: 800">$12 a month</span> when it launches. Join the waitlist and we’ll let you know when it’s ready.</p>
+      <div id="joined" hidden style="padding: 18px 26px; border-radius: 20px; background: #FFFFFF; color: #14213D; font-size: 17px; font-weight: 800" role="status">You’re on the list. We’ll be in touch.</div>
+      <form id="waitlist-form" class="form-grid" novalidate style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 24px; border-radius: 24px; background: #FFFFFF; color: #14213D; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Your first name<input class="fld" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="e.g. Sarah" required></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Email<input class="fld" name="email" type="email" autocomplete="email" maxlength="200" placeholder="you@email.com" required></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Your kid’s age<select class="fld" name="kid_age" required><option value="">Choose age</option><option>Under 11</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>Over 15</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Biggest worry<select class="fld" name="worry" required><option value="">Choose one</option><option>Strangers contacting them</option><option>AI chatbots</option><option>Bullying or mean messages</option><option>Oversharing personal info</option><option>Something else</option></select></label>
+        <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
+          <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Their phone</legend>
+          <div style="display: flex; gap: 8px">
+            <label class="pill"><input type="radio" name="phone" value="iPhone" required><span>iPhone</span></label>
+            <label class="pill"><input type="radio" name="phone" value="Android"><span>Android</span></label>
+            <label class="pill"><input type="radio" name="phone" value="Not yet"><span>Not yet</span></label>
+          </div>
+        </fieldset>
+        <div aria-hidden="true" style="position: absolute; left: -9999px"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <p id="form-error" role="alert" style="grid-column: 1 / -1; margin: 0; color: #C2410C; font-size: 14px; font-weight: 700; text-align: left" hidden></p>
+        <button id="join-btn" type="submit" style="grid-column: 1 / -1; height: 56px; border-radius: 28px; border: none; background: #FFC93C; color: #14213D; font-size: 17px; font-weight: 800; cursor: pointer">Join the waitlist</button>
+      </form>
+      <p style="font-size: 13px; color: #CFE0FF">We never ask for your child’s name or contact details. Unsubscribe any time.</p>
+    </div>
+  </div>
+
+  <div style="max-width: 1160px; margin: 0 auto; padding: 0 24px 48px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 14px; color: #5B6B82">
+    <span><b style="font-family: Outfit, sans-serif; font-weight: 600; letter-spacing: -0.4px; color: #1F6FE5; font-size: 19px">kite<span style="color: #FF7A1A">.</span></b> · Wherever your kid goes, Kite goes too.</span>
+    <span>© 2026 Kite · Privacy · Terms</span>
+  </div>
+</div>
+<script src="/static/site.js" defer></script>
+</body>
+</html>

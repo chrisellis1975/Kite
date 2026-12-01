@@ -1,0 +1,210 @@
+"""Kite landing page and waitlist API.
+
+Serves the static landing page and stores waitlist sign-ups in SQLite on
+Render's persistent disk. Admin export is protected by KITE_ADMIN_TOKEN.
+"""
+import csv
+import io
+import os
+import re
+import secrets
+import sqlite3
+import time
+from collections import defaultdict, deque
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+
+BASE = Path(__file__).parent
+STATIC = BASE / "static"
+DATA_DIR = Path(os.environ.get("KITE_DATA_DIR", BASE.parent / "data"))
+DB_PATH = DATA_DIR / "kite.db"
+ADMIN_TOKEN = os.environ.get("KITE_ADMIN_TOKEN", "")
+
+AGES = {"Under 11", "11", "12", "13", "14", "15", "Over 15"}
+WORRIES = {
+    "Strangers contacting them",
+    "AI chatbots",
+    "Bullying or mean messages",
+    "Oversharing personal info",
+    "Something else",
+}
+PHONES = {"iPhone", "Android", "Not yet"}
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+RATE_LIMIT = 10          # sign-ups per IP
+RATE_WINDOW = 60 * 60    # per hour
+_hits: dict[str, deque] = defaultdict(deque)
+
+
+def db() -> sqlite3.Connection:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db() -> None:
+    with closing(db()) as conn, conn:
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS signups (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                kid_age TEXT NOT NULL,
+                worry TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                source TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )"""
+        )
+
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+init_db()
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    return {"ok": True}
+
+
+def client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
+
+
+def rate_limited(ip: str) -> bool:
+    now = time.time()
+    q = _hits[ip]
+    while q and now - q[0] > RATE_WINDOW:
+        q.popleft()
+    if len(q) >= RATE_LIMIT:
+        return True
+    q.append(now)
+    return False
+
+
+def bad(msg: str):
+    raise HTTPException(status_code=400, detail=msg)
+
+
+@app.post("/api/waitlist")
+async def join_waitlist(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        bad("Something went wrong. Please try again.")
+    if not isinstance(body, dict):
+        bad("Something went wrong. Please try again.")
+
+    # Honeypot: real people never fill this in. Pretend it worked.
+    if str(body.get("website", "")).strip():
+        return {"ok": True}
+
+    name = str(body.get("name", "")).strip()[:60]
+    email = str(body.get("email", "")).strip().lower()[:200]
+    kid_age = str(body.get("kid_age", ""))
+    worry = str(body.get("worry", ""))
+    phone = str(body.get("phone", ""))
+
+    if not name:
+        bad("Please add your first name.")
+    if not EMAIL_RE.match(email):
+        bad("Please check your email address.")
+    if kid_age not in AGES:
+        bad("Please choose your kid’s age.")
+    if worry not in WORRIES:
+        bad("Please choose your biggest worry.")
+    if phone not in PHONES:
+        bad("Please choose their phone.")
+
+    if rate_limited(client_ip(request)):
+        raise HTTPException(status_code=429, detail="Too many tries. Please wait a bit and try again.")
+
+    source = (request.headers.get("referer") or "")[:300]
+    with closing(db()) as conn, conn:
+        conn.execute(
+            """INSERT INTO signups (email, name, kid_age, worry, phone, source)
+               VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT(email) DO UPDATE SET
+                 name=excluded.name, kid_age=excluded.kid_age, worry=excluded.worry,
+                 phone=excluded.phone, updated_at=datetime('now')""",
+            (email, name, kid_age, worry, phone, source),
+        )
+    return {"ok": True}
+
+
+def require_admin(request: Request) -> None:
+    token = request.query_params.get("token") or request.headers.get("x-admin-token", "")
+    if not ADMIN_TOKEN or not secrets.compare_digest(token, ADMIN_TOKEN):
+        raise HTTPException(status_code=404, detail="Not found")
+
+
+@app.get("/admin/signups.csv", include_in_schema=False)
+def export_csv(request: Request):
+    require_admin(request)
+    with closing(db()) as conn:
+        rows = conn.execute(
+            "SELECT created_at, name, email, kid_age, worry, phone, source FROM signups ORDER BY id"
+        ).fetchall()
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "phone", "source"])
+    for r in rows:
+        w.writerow([r[k] for k in r.keys()])
+    return Response(
+        buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": "attachment; filename=kite-waitlist.csv"},
+    )
+
+
+@app.get("/admin", include_in_schema=False)
+def admin_summary(request: Request):
+    require_admin(request)
+    with closing(db()) as conn:
+        total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
+        groups = {
+            col: conn.execute(
+                f"SELECT {col} AS k, COUNT(*) AS n FROM signups GROUP BY {col} ORDER BY n DESC"
+            ).fetchall()
+            for col in ("kid_age", "worry", "phone")
+        }
+    def table(title, rows):
+        items = "".join(f"<tr><td>{r['k']}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
+        return f"<h2>{title}</h2><table>{items}</table>"
+    token = request.query_params.get("token", "")
+    html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Kite waitlist</title>
+<style>body{{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 20px;color:#14213D}}
+h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;border-bottom:1px solid #E3E8F0}}
+td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
+<h1>Kite waitlist: {total} sign-ups</h1>
+<p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
+{table("Biggest worry", groups["worry"])}{table("Kid’s age", groups["kid_age"])}{table("Phone", groups["phone"])}"""
+    return HTMLResponse(html)
+
+
+@app.exception_handler(HTTPException)
+async def http_error(request: Request, exc: HTTPException):
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)

@@ -1,0 +1,22 @@
+# Render Blueprint: Kite landing page + waitlist (same pattern as Pondly).
+services:
+  - type: web
+    name: kite
+    runtime: python
+    plan: starter            # needed for the persistent disk that stores sign-ups (about $7/month)
+    region: ohio
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: kite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: KITE_DATA_DIR
+        value: /var/data
+      - key: KITE_ADMIN_TOKEN    # your private key for /admin; Render generates it, copy it from the Environment tab
+        generateValue: true

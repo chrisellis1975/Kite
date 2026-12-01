@@ -69,6 +69,31 @@
     if (e.key === 'Escape' && menu && !menu.hidden) setMenu(false);
   });
 
+  // Visibility dial: switch the parent app preview
+  var lvls = document.querySelectorAll('.lvl');
+  function pickLevel(el) {
+    var lv = el.getAttribute('data-level');
+    lvls.forEach(function (c) {
+      var on = c === el;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.pv, .pv-badge').forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-level') === lv);
+    });
+    var phone = document.querySelector('.pv-phone');
+    if (phone && window.matchMedia('(max-width: 900px)').matches) {
+      var r = phone.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6) phone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  lvls.forEach(function (c) {
+    c.addEventListener('click', function () { pickLevel(c); });
+    c.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLevel(c); }
+    });
+  });
+
   // Waitlist form
   var form = document.getElementById('waitlist-form');
   if (!form) return;

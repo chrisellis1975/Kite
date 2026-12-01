@@ -42,6 +42,17 @@ html{scroll-behavior:smooth}
 .lang a.on{background:#1F6FE5;color:#FFFFFF}
 #menu{position:fixed;inset:0;z-index:1000}
 body.menu-open .cine{visibility:hidden}
+.dial-wrap{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
+.lvl{cursor:pointer;opacity:.62;border:2px solid transparent;transition:opacity .2s,box-shadow .2s,border-color .2s}
+.lvl:hover{opacity:.85}
+.lvl.on{opacity:1;border-color:var(--ink);box-shadow:0 14px 30px rgba(20,33,61,.10)}
+.lvl:focus-visible{outline:3px solid #1F6FE5;outline-offset:3px}
+.pv-phone{width:380px;height:780px;border-radius:56px;background:#14213D;padding:12px;box-sizing:border-box;box-shadow:0 40px 80px rgba(20,33,61,.25);transform-origin:top center}
+.pv,.pv-badge{display:none}
+.pv.on{display:flex;flex-direction:column;gap:12px}
+.pv-badge.on{display:inline-block}
+@media (max-width:900px){.dial-wrap{grid-template-columns:1fr;gap:28px}.pv-phone{margin:0 auto}}
+@media (max-width:430px){.pv-phone{transform:scale(.86);margin-bottom:-109px}}
 #menu-float{position:fixed;top:14px;right:14px;z-index:999;width:52px;height:52px;border:none;border-radius:26px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(20,33,61,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;opacity:0;pointer-events:none;transform:translate3d(0,-8px,0);transition:opacity .2s,transform .2s}
 #menu-float.show{opacity:1;pointer-events:auto;transform:translate3d(0,0,0)}
 body.menu-open #menu-float{opacity:0;pointer-events:none}
@@ -375,22 +386,93 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
         <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 42px); font-weight: 600; line-height: 1.15">Al principio lo ves todo. Te apartas a medida que se lo gana.</h2>
         <p style="font-size: 18px; line-height: 1.55; color: #3D4B63; max-width: 640px">Tu hijo siempre sabe en qué nivel está y qué puedes ver. El objetivo es que crezca.</p>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
-        <div style="padding: 26px; border-radius: 24px; background: #FFF6D6; display: flex; flex-direction: column; gap: 10px">
+      <div class="dial-wrap">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div class="lvl on" data-level="starter" role="button" tabindex="0" aria-pressed="true" style="--ink: #8A5A00; padding: 22px 24px; border-radius: 24px; background: #FFF6D6; display: flex; flex-direction: column; gap: 10px">
           <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #8A5A00; font-size: 12px; font-weight: 800">INICIAL</span>
           <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">Primer teléfono</h3>
           <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">Recibes una alerta cada vez que Kite interviene, con lo que tu hijo iba a enviar y lo que hizo después. También ves los temas sobre los que le pregunta a Kite.</p>
         </div>
-        <div style="padding: 26px; border-radius: 24px; background: #EAF2FF; display: flex; flex-direction: column; gap: 10px">
+        <div class="lvl" data-level="guided" role="button" tabindex="0" aria-pressed="false" style="--ink: #1F6FE5; padding: 22px 24px; border-radius: 24px; background: #EAF2FF; display: flex; flex-direction: column; gap: 10px">
           <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #1F6FE5; font-size: 12px; font-weight: 800">GUIADO</span>
           <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">Formando su criterio</h3>
           <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">Ves las alertas graves con contexto y un resumen semanal de cifras y temas.</p>
         </div>
-        <div style="padding: 26px; border-radius: 24px; background: #E3F7EE; display: flex; flex-direction: column; gap: 10px">
+        <div class="lvl" data-level="independent" role="button" tabindex="0" aria-pressed="false" style="--ink: #0E7A55; padding: 22px 24px; border-radius: 24px; background: #E3F7EE; display: flex; flex-direction: column; gap: 10px">
           <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #FFFFFF; color: #0E7A55; font-size: 12px; font-weight: 800">INDEPENDIENTE</span>
           <h3 style="font-family: Outfit, sans-serif; font-size: 21px; font-weight: 600">Listo para volar</h3>
           <p style="font-size: 15px; line-height: 1.5; color: #3D4B63">Solo ves las alertas graves. Kite sigue ahí cuando lo necesite.</p>
         </div>
+              <p class="dial-hint" style="font-size: 14px; color: #5B6B82; padding: 0 6px">Toca un nivel para ver lo que verías.</p>
+      </div>
+      <div class="pv-phone" role="img" aria-label="Ejemplo de la app de Kite para padres">
+        <div style="width: 100%; height: 100%; border-radius: 45px; background: #F4F8FF; overflow: hidden; position: relative; display: flex; flex-direction: column">
+          <div style="position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 108px; height: 31px; border-radius: 20px; background: #14213D"></div>
+          <div style="padding: 16px 30px 0; font-size: 14px; font-weight: 800">9:41</div>
+          <div style="padding: 26px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1">
+            <div style="display: flex; align-items: center; justify-content: space-between">
+              <span style="display: flex; align-items: center; gap: 6px"><svg width="28" height="28" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-16 60 58)"><path d="M60 18 L92 52 L66 80 L62 98 L54 82 L28 52 Z" fill="#1F6FE5" stroke="#1F6FE5" stroke-width="12" stroke-linejoin="round"/><circle cx="47" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="60" cy="52" r="5.5" fill="#FFFFFF"/><circle cx="73" cy="52" r="5.5" fill="#FFFFFF"/></g></svg><span style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600; color: #1F6FE5">kite<span style="color: #FF7A1A">.</span></span></span>
+              <span style="width: 36px; height: 36px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(31,111,229,0.1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14213D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07)">
+              <span style="width: 38px; height: 38px; border-radius: 19px; background: #FFD8C2; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #8A3A12">M</span>
+              <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px">Maya, 12</span><span style="font-size: 12px; color: #5B6B82">Kite activo hoy</span></span>
+              <span class="pv-badge on" data-level="starter" style="padding: 5px 10px; border-radius: 999px; background: #FFF6D6; color: #8A5A00; font-size: 11px; font-weight: 800">INICIAL</span><span class="pv-badge" data-level="guided" style="padding: 5px 10px; border-radius: 999px; background: #EAF2FF; color: #1F6FE5; font-size: 11px; font-weight: 800">GUIADO</span><span class="pv-badge" data-level="independent" style="padding: 5px 10px; border-radius: 999px; background: #E3F7EE; color: #0E7A55; font-size: 11px; font-weight: 800">INDEPENDIENTE</span>
+            </div>
+            <div class="pv on" data-level="starter">
+              <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #E6EDF8; font-size: 13px; font-weight: 800"><span style="flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; background: #FFFFFF; color: #14213D; box-shadow: 0 2px 8px rgba(20,33,61,0.10)">Hoy</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Ayer</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Antes</span></div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px; gap: 9px">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5B6B82"><span style="font-weight: 800; color: #B26A00">Kite intervino · Snapchat</span><span>4:12 p. m.</span></div>
+                <div style="font-size: 13px; color: #5B6B82">Maya estaba a punto de enviar:</div>
+                <div style="align-self: flex-start; padding: 8px 12px; border-radius: 16px 16px 16px 4px; background: #EEF3FB; font-size: 14px">Vivo en la calle Maple 42</div>
+                <div style="padding: 8px 10px; border-radius: 12px; background: #E3F7EE; color: #0E7A55; font-size: 13px; font-weight: 800">✓ Decidió no enviarlo</div>
+                <div style="font-size: 13px; line-height: 1.45; color: #3D4B63">Consejo: felicítala esta noche por su buena decisión. Así se crea el hábito.</div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px">
+                <div style="font-size: 12px; font-weight: 800; color: #5B6B82">MAYA LE PREGUNTÓ A KITE SOBRE</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="padding: 6px 10px; border-radius: 999px; background: #F4F8FF; font-size: 13px; font-weight: 700">Drama en el chat de grupo</span><span style="padding: 6px 10px; border-radius: 999px; background: #F4F8FF; font-size: 13px; font-weight: 700">¿Es seguro este enlace?</span></div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 12px; font-weight: 800; color: #5B6B82">BUENAS DECISIONES ESTA SEMANA</span><span style="font-size: 12px; font-weight: 800; color: #0E7A55">12 hasta ahora</span></div><div style="display: flex; gap: 8px"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 19px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Lu</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 37px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Ma</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 4px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Mi</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 56px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Ju</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 37px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Vi</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 19px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">Sá</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 56px; border-radius: 6px; background: #0E9F6E"></div></div><span style="font-size: 10px; font-weight: 800; color: #14213D">S</span></div></div></div>
+            </div>
+            <div class="pv" data-level="guided">
+              <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #E6EDF8; font-size: 13px; font-weight: 800"><span style="flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; background: #FFFFFF; color: #14213D; box-shadow: 0 2px 8px rgba(20,33,61,0.10)">Esta semana</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Semana pasada</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Antes</span></div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px; gap: 12px">
+                <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: Outfit, sans-serif; font-size: 34px; font-weight: 600; color: #1F6FE5">3</span><span style="font-size: 14px; color: #3D4B63">veces intervino Kite</span></div>
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700"><span>Compartir datos personales</span><span style="color: #5B6B82">2</span></div>
+                  <div style="height: 8px; border-radius: 4px; background: #EEF3FB"><div style="width: 66%; height: 100%; border-radius: 4px; background: #1F6FE5"></div></div>
+                  <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700"><span>Palabras hirientes</span><span style="color: #5B6B82">1</span></div>
+                  <div style="height: 8px; border-radius: 4px; background: #EEF3FB"><div style="width: 33%; height: 100%; border-radius: 4px; background: #FF7A1A"></div></div>
+                </div>
+                <div style="font-size: 13px; color: #0E7A55; font-weight: 800">✓ Buenas decisiones cada vez</div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #EAF2FF; display: flex; flex-direction: column; gap: 6px">
+                <div style="font-size: 12px; font-weight: 800; color: #1F6FE5">PARA INICIAR LA CONVERSACIÓN</div>
+                <div style="font-size: 14px; line-height: 1.45">“¿Alguien en internet te ha preguntado dónde vives? ¿Qué le dirías?”</div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 12px; font-weight: 800; color: #5B6B82">VECES QUE KITE INTERVINO</span><span style="font-size: 12px; font-weight: 800; color: #0E7A55">Antes eran 7</span></div><div style="display: flex; gap: 8px"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 56px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">6w</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 48px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">5w</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 40px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">4w</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 32px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">3w</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 32px; border-radius: 6px; background: #C9DAF5"></div></div><span style="font-size: 10px; font-weight: 800; color: #8A97AB">2w</span></div><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px"><div style="width: 100%; height: 56px; display: flex; align-items: flex-end"><div style="width: 100%; height: 24px; border-radius: 6px; background: #1F6FE5"></div></div><span style="font-size: 10px; font-weight: 800; color: #14213D">Hoy</span></div></div></div>
+            </div>
+            <div class="pv" data-level="independent">
+              <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #E6EDF8; font-size: 13px; font-weight: 800"><span style="flex: 1; text-align: center; padding: 8px 0; border-radius: 999px; background: #FFFFFF; color: #14213D; box-shadow: 0 2px 8px rgba(20,33,61,0.10)">Este mes</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Mes pasado</span><span style="flex: 1; text-align: center; padding: 8px 0; color: #5B6B82">Antes</span></div>
+              <div style="padding: 16px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+                <span style="width: 44px; height: 44px; border-radius: 22px; background: #E3F7EE; color: #0E7A55; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">✓</span>
+                <div style="font-family: Outfit, sans-serif; font-size: 20px; font-weight: 600">Todo bien</div>
+                <div style="font-size: 14px; line-height: 1.45; color: #3D4B63">Sin alertas graves. Kite sigue con Maya cuando lo necesite.</div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFF1EC; display: flex; flex-direction: column; gap: 8px">
+                <div style="font-size: 12px; font-weight: 800; color: #C2410C">TE SEGUIREMOS AVISANDO DE INMEDIATO SOBRE</div>
+                <div style="font-size: 13px; line-height: 1.6; color: #3D4B63">Autolesiones · Amenazas · Quedar con alguien conocido en internet · Compartir su ubicación con alguien conocido en internet</div>
+              </div>
+              <div style="padding: 14px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(31,111,229,0.07); display: flex; flex-direction: column; gap: 10px">
+                <span style="font-size: 12px; font-weight: 800; color: #5B6B82">EL CAMINO DE MAYA</span>
+                <div style="display: flex; gap: 4px; height: 10px"><span style="flex: 3; border-radius: 5px 0 0 5px; background: #F5C24A"></span><span style="flex: 4; background: #1F6FE5"></span><span style="flex: 2; border-radius: 0 5px 5px 0; background: #0E9F6E"></span></div>
+                <div style="display: flex; font-size: 11px; font-weight: 800; color: #3D4B63"><span style="flex: 3; display: flex; flex-direction: column"><span>Inicial</span><span style="color: #8A97AB">jun</span></span><span style="flex: 4; display: flex; flex-direction: column"><span>Guiado</span><span style="color: #8A97AB">ago</span></span><span style="flex: 2; display: flex; flex-direction: column"><span>Independiente</span><span style="color: #8A97AB">nov</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-around; padding: 12px 20px 26px; background: rgba(255,255,255,0.85); border-top: 1px solid rgba(20,33,61,0.06); font-size: 11px; font-weight: 800; color: #8A97AB"><span style="color: #1F6FE5">Inicio</span><span>Alertas</span><span>Resumen</span><span>Ajustes</span></div>
+        </div>
+      </div>
       </div>
       <div style="padding: 28px 24px; border-radius: 28px; background: linear-gradient(160deg, #DC4E22, #B9360F); color: #FFFFFF; box-shadow: 0 18px 40px rgba(185,54,15,0.28); display: flex; flex-direction: column; gap: 18px">
         <div style="display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 54px; height: 54px; border-radius: 17px; background: #FFFFFF; color: #D2461F; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,0.12)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 800; letter-spacing: 1.2px; opacity: 0.9">SIEMPRE, EN CUALQUIER NIVEL</span><span style="font-family: Outfit, sans-serif; font-size: 24px; font-weight: 600; line-height: 1.15">Te avisamos al momento</span></div></div>

@@ -16,6 +16,8 @@
 body{margin:0;background:#F4F8FF}
 a{color:#1F6FE5;text-decoration:none}a:hover{color:#1557C0}
 h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance}
+#waitlist p{text-wrap:balance}
 button,input{font-family:inherit}
 summary{cursor:pointer;list-style:none}
 summary::-webkit-details-marker{display:none}
@@ -620,7 +622,7 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
   </div>
 
   <div id="waitlist" style="padding: 0 24px 88px">
-    <div style="max-width: 1000px; margin: 0 auto; padding: 56px 32px; border-radius: 36px; background: #1F6FE5; color: #FFFFFF; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
+    <div style="max-width: 1160px; box-sizing: border-box; margin: 0 auto; padding: 56px 32px; border-radius: 36px; background: #1F6FE5; color: #FFFFFF; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
       <h2 style="font-family: Outfit, sans-serif; font-size: clamp(30px, 4vw, 44px); font-weight: 600">Ayuda a definir cómo crecen los niños en internet</h2>
       <p style="font-size: 18px; line-height: 1.5; color: #E3ECFA; max-width: 600px">Kite se está creando con los padres, no solo para ellos. Únete a nuestras familias fundadoras para probarlo primero, contarnos qué es importante para tu familia y ayudar a fijar el estándar de cómo la IA cuida de los niños.</p>
       <p style="font-size: 16px; line-height: 1.5; color: #E3ECFA; max-width: 560px">Kite costará <span style="color: #FFC93C; font-weight: 800">12 $ al mes</span> en su lanzamiento. No tienes que pagar nada ahora.</p>
@@ -630,8 +632,9 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu nombre<input class="fld" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="p. ej., Sara" required></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Correo electrónico<input class="fld" name="email" type="email" autocomplete="email" maxlength="200" placeholder="tu@correo.com" required></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Edad de tu hijo<select class="fld" name="kid_age" required><option value="">Elige la edad</option><option value="Under 10">Menos de 10</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="Over 15">Más de 15</option></select></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry" required><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Idioma preferido<select class="fld" name="language" required><option value="">Elige una opción</option><option value="English">Inglés</option><option value="Spanish">Español</option><option value="Both">Ambos</option></select></label>
+        <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry" required><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
+        
         <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
           <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Sus dispositivos <span style="font-weight: 600; color: #5B6B82">(marca todos los que correspondan)</span></legend>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">

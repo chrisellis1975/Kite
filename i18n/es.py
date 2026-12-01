@@ -4,6 +4,7 @@ TEXT = {
 ', so it’s there wherever your child types. It gently steps in before something risky is sent, and your child can ask it for help anytime.': ', así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.',
 'Join the waitlist': 'Únete a la lista de espera',
 'How it works': 'Cómo funciona',
+'Home': 'Inicio',
 'Made for the AI age': 'Hecho para la era de la IA',
 'The visibility dial': 'Niveles de visibilidad',
 'Children love it': 'A los niños les encanta',

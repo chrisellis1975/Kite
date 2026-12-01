@@ -1,0 +1,10 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Nunito:wght@400;700;800&display=swap');
+body{margin:0;background:#F4F8FF;color:#14213D;font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:40px 24px 80px}
+h1{font-family:Outfit,sans-serif;font-weight:600;font-size:40px;letter-spacing:-0.8px;margin:24px 0 4px}
+h2{font-family:Outfit,sans-serif;font-weight:600;font-size:22px;margin:32px 0 8px}
+p,ul{margin:0 0 12px}
+ul{padding-left:22px}
+a{color:#1F6FE5}
+.back{font-weight:800;text-decoration:none}
+.meta{color:#5B6B82;font-size:14px}

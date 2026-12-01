@@ -20,3 +20,5 @@ services:
         value: /var/data
       - key: KITE_ADMIN_TOKEN    # your private key for /admin; Render generates it, copy it from the Environment tab
         generateValue: true
+      - key: KITE_CONTACT_EMAIL  # the address parents can write to about their data
+        sync: false

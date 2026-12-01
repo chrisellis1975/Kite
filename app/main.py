@@ -23,6 +23,7 @@ STATIC = BASE / "static"
 DATA_DIR = Path(os.environ.get("KITE_DATA_DIR", BASE.parent / "data"))
 DB_PATH = DATA_DIR / "kite.db"
 ADMIN_TOKEN = os.environ.get("KITE_ADMIN_TOKEN", "")
+CONTACT_EMAIL = os.environ.get("KITE_CONTACT_EMAIL", "").strip()
 
 AGES = {"Under 11", "11", "12", "13", "14", "15", "Over 15"}
 WORRIES = {
@@ -81,6 +82,27 @@ async def security_headers(request: Request, call_next):
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+def legal_page(name: str) -> HTMLResponse:
+    html = (STATIC / f"{name}.html").read_text(encoding="utf-8")
+    link = '<a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a>'
+    if CONTACT_EMAIL:
+        html = html.replace("{{CONTACT_EMAIL}}", CONTACT_EMAIL)
+    else:
+        html = html.replace("email " + link, "reply to any email from Kite")
+        html = html.replace("Email " + link, "Reply to any email from Kite")
+    return HTMLResponse(html)
+
+
+@app.get("/privacy", include_in_schema=False)
+def privacy():
+    return legal_page("privacy")
+
+
+@app.get("/terms", include_in_schema=False)
+def terms():
+    return legal_page("terms")
 
 
 @app.get("/healthz", include_in_schema=False)

@@ -47,3 +47,15 @@ def test_rate_limit(tmp_path):
     c, _ = make_client(tmp_path)
     codes = [c.post("/api/waitlist", json={**GOOD, "email": f"p{i}@x.com"}).status_code for i in range(12)]
     assert codes[:10] == [200] * 10 and codes[10] == 429
+
+def test_legal_pages(tmp_path):
+    os.environ.pop("KITE_CONTACT_EMAIL", None)
+    c, _ = make_client(tmp_path)
+    for path in ("/privacy", "/terms"):
+        r = c.get(path)
+        assert r.status_code == 200 and "{{" not in r.text and "reply to any email from kite" in r.text.lower()
+    os.environ["KITE_CONTACT_EMAIL"] = "hello@example.com"
+    c, _ = make_client(tmp_path)
+    r = c.get("/privacy")
+    assert "mailto:hello@example.com" in r.text and "{{" not in r.text
+    os.environ.pop("KITE_CONTACT_EMAIL", None)

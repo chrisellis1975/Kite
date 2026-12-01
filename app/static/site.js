@@ -9,7 +9,7 @@
       language: 'Please choose your preferred language.',
       devices: 'Please choose at least one device.',
       joining: 'Joining…',
-      join: 'Join the waitlist',
+      join: 'Join the founding families',
       error: 'Something went wrong. Please try again.'
     },
     es: {
@@ -20,7 +20,7 @@
       language: 'Elige tu idioma preferido.',
       devices: 'Elige al menos un dispositivo.',
       joining: 'Enviando…',
-      join: 'Únete a la lista de espera',
+      join: 'Únete a las familias fundadoras',
       error: 'Algo salió mal. Inténtalo de nuevo.'
     }
   }[LANG];

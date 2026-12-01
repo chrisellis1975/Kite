@@ -73,7 +73,7 @@ def test_devices_stored_and_counted(tmp_path):
 def test_spanish_pages(tmp_path):
     c, _ = make_client(tmp_path)
     r = c.get("/es")
-    assert r.status_code == 200 and '<html lang="es">' in r.text and "Únete a la lista de espera" in r.text
+    assert r.status_code == 200 and '<html lang="es">' in r.text and "Únete a las familias fundadoras" in r.text
     assert 'href="/es/privacy"' in r.text and 'data-k="ñ"' in r.text
     for path in ("/es/privacy", "/es/terms"):
         r = c.get(path)

@@ -4,6 +4,7 @@ TEXT = {
 ', so it’s there wherever your child types. It gently steps in before something risky is sent, and your child can ask it for help anytime.': ', así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.',
 'Join the waitlist': 'Únete a la lista de espera',
 'How it works': 'Cómo funciona',
+'New themes unlock as they reach new levels. Keep making good choices and they can design their own.': 'Desbloquean nuevos temas a medida que suben de nivel. Si siguen tomando buenas decisiones, podrán diseñar el suyo propio.',
 'Join the founding families': 'Únete a las familias fundadoras',
 'when it launches. Nothing to pay now.': 'en su lanzamiento. No tienes que pagar nada ahora.',
 'What happens next: you’ll be among the first to try Kite, and we’ll ask what you think along the way.': 'Qué pasa después: estarás entre los primeros en probar Kite y te pediremos tu opinión por el camino.',

@@ -189,3 +189,13 @@ Kite must work well for autistic children and children with sensory sensitivitie
 **U1. Days in use.** The parent app shows which days Kite was used, based on Kite's own activity. Kite can't detect other keyboards, and we never claim it can.
 
 **U2. Inactivity heads-up.** If Kite hasn't been used for a few days (default 3, adjustable), the parent gets a gentle notification suggesting a conversation. The wording is neutral, not an accusation.
+
+## 9. Child-made themes
+
+**T1. Unlocked by good choices.** Children can design their own keyboard theme once they've made enough good choices (for example, at Guided level, or after a set number of good calls). Once unlocked, it stays unlocked and never resets (N6).
+
+**T2. Built from safe parts only.**
+- Children choose colours, key shapes, fonts and a pattern from a built-in library.
+- No photo or image uploads, and no free text shown on the keys, so nothing unsafe can end up on the keyboard and no images are collected.
+
+**T3. Calm mode compatible.** Custom themes respect Calm mode: no animated backgrounds, and contrast stays readable.

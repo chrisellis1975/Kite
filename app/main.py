@@ -25,7 +25,7 @@ DB_PATH = DATA_DIR / "kite.db"
 ADMIN_TOKEN = os.environ.get("KITE_ADMIN_TOKEN", "")
 CONTACT_EMAIL = os.environ.get("KITE_CONTACT_EMAIL", "").strip()
 
-AGES = {"Under 11", "11", "12", "13", "14", "15", "Over 15"}
+AGES = {"Under 10", "10", "11", "12", "13", "14", "15", "Over 15"}
 WORRIES = {
     "Strangers contacting them",
     "AI chatbots",

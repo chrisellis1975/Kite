@@ -85,3 +85,17 @@ Expert-graded. Every model or prompt change re-runs the full library, and any dr
 **R3. Kill switches and reporting.** Per-category feature flags. A self-harm protocol log ready for SB 243 annual reporting.
 
 **R4. Expert sign-off.** A child-safety expert reviews the playbook and the eval results before public launch.
+
+## 5. External validation roadmap
+
+| When | Who | What it gives us | Where to apply |
+|---|---|---|---|
+| Now (pre-build) | Child psychologist + online-safety specialist (advisors) | Review of the Advice Playbook, the guardrails and the eval library. Prerequisite for everything below. | Direct outreach (university child-development departments, online-safety charities) |
+| Now (pre-build) | Lawyer (children's privacy) | COPPA approach, consent flow, FAQ and privacy wording | — |
+| Before launch | **kidSAFE**: COPPA Safe Harbor (+ AI Developer Seal) | FTC-approved Safe Harbor ("deemed compliance"). The AI Developer Seal covers child-directed products with AI features. | https://kidsafe.com/contact-us (or "Apply Now" on https://kidsafe.com/our-seals/ai-developer-seal) |
+| Before launch | **PRIVO**: COPPA Safe Harbor | FTC-approved since 2004. Also offers verifiable parental consent and family identity services we could use for parent sign-up. | https://privo.com/coppa-safe-harbor-program ("Talk to one of our team members") |
+| At launch | **APA Labs Digital Badge** (evaluated with ORCHA), plus the AI evaluation | Independent psychology, privacy and AI review. BrightCanary holds Bronze; we aim higher. | https://iuxteam.apa.org/salesforce/apa-labs-connect/digital-badge-lead-form.html |
+| After launch | Common Sense Privacy Program | Privacy rating that parents recognise | https://privacy.commonsense.org |
+| At scale | SOC 2 / ISO 27001 | Security assurance | Auditor of choice |
+
+Pick **one** Safe Harbor (kidSAFE or PRIVO) after comparing quotes and scope.

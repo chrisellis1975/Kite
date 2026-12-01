@@ -124,3 +124,62 @@ Kite ships bilingual. Spanish is a launch requirement, not a later add-on.
 **L7. Disclosures and consent in Spanish.** The AI disclosure (G1), parental consent (P1), privacy policy and alerts are all available in Spanish.
 
 **Website:** English is the default at `/`, Spanish is at `/es`, and the EN/ES switch is in the header. The Spanish page is generated from the English one by `tools/build_es.py` using `i18n/es.py`. A test fails if it's out of date. Have a native speaker review the Spanish copy before promoting it.
+
+## 7. Designed for every child: autistic children and sensory needs
+
+Kite must work well for autistic children and children with sensory sensitivities. This is a design requirement for v1, not a later add-on. Test every screen and message against these rules, and with autistic children and their families, before release.
+
+**Standards we follow**
+- W3C *Making Content Usable for People with Cognitive and Learning Disabilities* (COGA): https://www.w3.org/TR/coga-usable/
+- WCAG 2.2 AA for the parent app and any web pages
+- UK Home Office *Designing for users on the autistic spectrum*: https://ukhomeoffice.github.io/accessibility-posters/autism
+- Apple Human Interface Guidelines on accessibility (Reduce Motion, Dynamic Type, VoiceOver, Increase Contrast)
+
+**N1. Calm mode (set-up option, child can also turn it on).**
+- no animations or confetti
+- no sounds or haptics
+- a muted, low-contrast palette (no bright contrasting colours)
+- celebrations become a quiet tick
+
+**N2. Respect the device's accessibility settings.**
+- Reduce Motion turns on Calm mode's motion rules.
+- Dynamic Type, Bold Text, VoiceOver labels and Increase Contrast must all work on the keyboard, the nudges and the parent app.
+
+**N3. Literal, plain language.**
+- No sarcasm, idioms, figures of speech, or emoji-only messages.
+- One idea per sentence; short sentences.
+- Say exactly what to do ("Delete your address before sending") rather than hinting.
+- Applies to fixed messages and is enforced on AI replies by the output check (G5).
+
+**N4. Always explain why.** Every nudge gives a concrete reason ("People you meet online can use your address to find you"), never just "that's not a good idea".
+
+**N5. Predictable.**
+- Nudges always appear in the same place, with the same layout and the same buttons, in the same order.
+- No surprise changes: warn before a theme, level or layout changes, and let the child choose when.
+
+**N6. Low pressure.**
+- No countdowns or timers on choices.
+- No streaks that can be lost and no penalties.
+- The child can always choose "No thanks", and Kite never repeats a nudge more than once for the same message.
+
+**N7. Communication preferences (set by the parent, adjustable with the child).**
+- message length (short or standard)
+- use of emoji (on or off)
+- explaining social meaning ("they might be joking because…") on request through Ask Kite
+- a preferred name
+
+**N8. Social decoding through Ask Kite.**
+- A child can type or paste a message they received and ask what it might mean.
+- Kite explains possible meanings literally and suggests a reply.
+- Kite only sees what the child chooses to type (the P-rules still apply).
+
+**N9. Sensitive data.**
+- Whether a child is autistic, or has sensory needs, is sensitive information.
+- Store only the resulting settings (e.g. Calm mode on, short messages), not a diagnosis.
+- Never ask for a diagnosis.
+- Never use it for anything other than adapting Kite, and never share it.
+
+**N10. Co-design and testing.**
+- Include autistic children (10–15) and their parents in usability testing from the first prototype.
+- Ask an autistic adult or an autism specialist to review the coaching wording before launch.
+- Add neurodivergent scenarios to the eval library (R1), including literal interpretation and overload situations.

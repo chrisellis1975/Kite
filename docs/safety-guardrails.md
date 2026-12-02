@@ -100,6 +100,21 @@ Expert-graded. Every model or prompt change re-runs the full library, and any dr
 
 Pick **one** Safe Harbor (kidSAFE or PRIVO) after comparing quotes and scope.
 
+### Quotes received
+
+**kidSAFE (2 Dec 2026, preliminary, from Pilar)**
+- **+COPPA CERTIFIED (FTC-approved Safe Harbor):** about $15,000/year. Kite is scoped as a "Complex Mobile App" because of its AI features; the parent app is priced separately.
+  - Includes unlimited COPPA consultations (phone and email, feature reviews, light markups of documents).
+  - SAFE CERTIFIED fees are usually waived in year 1.
+  - Initial audit takes 5–6 weeks; full certification in 3–6 months.
+  - Consultations can start during the build, with the audit once the product is ready for testing.
+- **SAFE CERTIFIED on its own:** $5,000/year (no COPPA audit). If fees reach $7,500 or more, COPPA consultations are included.
+- **AI DEVELOPER Seal:** an add-on at $5,000/year.
+- **Discounts:** offered on years 1–2, plus a quick-signup incentive. Exact terms would be set in a membership agreement.
+- **Decision:** don't commit yet. Compare with PRIVO, then engage about 6 months before launch.
+
+**PRIVO:** awaiting reply.
+
 ## 6. Languages: English and Spanish from day one
 
 Kite ships bilingual. Spanish is a launch requirement, not a later add-on.

@@ -22,3 +22,7 @@ services:
         generateValue: true
       - key: KITE_CONTACT_EMAIL  # the address parents can write to about their data
         value: hello@askkite.app
+      - key: KITE_SMTP_USER      # new sign-up emails: your Apple ID email (iCloud Mail)
+        sync: false
+      - key: KITE_SMTP_PASS      # an app-specific password from account.apple.com
+        sync: false

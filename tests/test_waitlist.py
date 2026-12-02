@@ -94,3 +94,19 @@ def test_spanish_page_is_up_to_date():
     root = pathlib.Path(__file__).resolve().parent.parent
     out = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import build_es; print(build_es.build() == open('app/static/index_es.html', encoding='utf-8').read())"], cwd=root, capture_output=True, text=True)
     assert out.stdout.strip() == "True", out.stderr or "index_es.html is stale: run python tools/build_es.py"
+
+
+def test_signup_alert(tmp_path, monkeypatch):
+    c, m = make_client(tmp_path)
+    sent = []
+    monkeypatch.setattr(m, "SMTP_USER", "me@icloud.com")
+    monkeypatch.setattr(m, "SMTP_PASS", "app-pass")
+    monkeypatch.setattr(m, "send_alert", lambda msg: sent.append(msg))
+    monkeypatch.setattr(m.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda self: target(*args)})())
+    assert c.post("/api/waitlist", json={**GOOD, "name": "Sam\nBcc: x@y.com"}).status_code == 200
+    assert c.post("/api/waitlist", json=GOOD).status_code == 200
+    assert len(sent) == 2
+    assert sent[0]["Subject"].startswith("New Kite sign-up: Sam Bcc") and "#1" in sent[0]["Subject"]
+    assert sent[0]["Reply-To"] == GOOD["email"].lower() and sent[0]["Bcc"] is None
+    assert sent[1]["Subject"].startswith("Kite sign-up updated")
+    assert "Biggest worry" in sent[0].get_content()

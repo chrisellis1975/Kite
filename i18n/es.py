@@ -225,7 +225,7 @@ TEXT = {
 '(tick all that apply)': '(marca todos los que correspondan)',
 'None yet': 'Ninguno aún',
 'Leave this empty': 'Deja esto vacío',
-'We never ask for your child’s name or contact details. Unsubscribe any time.': 'Nunca pedimos el nombre ni los datos de contacto de tu hijo. Puedes darte de baja cuando quieras.',
+'You’ll get a short monthly update on Kite’s progress. We never ask for your child’s name or contact details. Unsubscribe any time.': 'Recibirás una breve actualización mensual sobre el progreso de Kite. Nunca pedimos el nombre ni los datos de contacto de tu hijo. Puedes darte de baja cuando quieras.',
 'Privacy policy': 'Política de privacidad',
 '· Wherever your child goes, Kite goes too.': '· Donde vaya tu hijo, Kite va con él.',
 'Privacy': 'Privacidad',

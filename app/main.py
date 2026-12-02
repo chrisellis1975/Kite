@@ -8,10 +8,13 @@ import io
 import os
 import re
 import secrets
+import smtplib
 import sqlite3
+import threading
 import time
 from collections import defaultdict, deque
 from contextlib import closing
+from email.message import EmailMessage
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -24,6 +27,16 @@ DATA_DIR = Path(os.environ.get("KITE_DATA_DIR", BASE.parent / "data"))
 DB_PATH = DATA_DIR / "kite.db"
 ADMIN_TOKEN = os.environ.get("KITE_ADMIN_TOKEN", "")
 CONTACT_EMAIL = os.environ.get("KITE_CONTACT_EMAIL", "").strip() or "hello@askkite.app"
+
+# New sign-up alerts. Off until KITE_SMTP_USER and KITE_SMTP_PASS are set (iCloud: your Apple ID
+# email and an app-specific password). Render paid instances allow outbound port 587.
+SMTP_HOST = os.environ.get("KITE_SMTP_HOST", "smtp.mail.me.com")
+SMTP_PORT = int(os.environ.get("KITE_SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("KITE_SMTP_USER", "").strip()
+SMTP_PASS = os.environ.get("KITE_SMTP_PASS", "").strip()
+NOTIFY_TO = os.environ.get("KITE_NOTIFY_TO", "").strip() or CONTACT_EMAIL
+NOTIFY_FROM = os.environ.get("KITE_NOTIFY_FROM", "").strip() or CONTACT_EMAIL
+SITE_URL = os.environ.get("KITE_SITE_URL", "https://askkite.app").rstrip("/")
 
 AGES = {"Under 10", "10", "11", "12", "13", "14", "15", "Over 15"}
 WORRIES = {
@@ -222,6 +235,7 @@ async def join_waitlist(request: Request):
 
     source = (request.headers.get("referer") or "")[:300]
     with closing(db()) as conn, conn:
+        is_new = conn.execute("SELECT 1 FROM signups WHERE email = ?", (email,)).fetchone() is None
         conn.execute(
             """INSERT INTO signups (email, name, kid_age, worry, phone, language, source)
                VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -230,7 +244,56 @@ async def join_waitlist(request: Request):
                  phone=excluded.phone, language=excluded.language, updated_at=datetime('now')""",
             (email, name, kid_age, worry, phone, language, source),
         )
+        total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
+    notify_signup({"name": name, "email": email, "kid_age": kid_age, "worry": worry,
+                   "devices": phone, "language": language,
+                   "lang": "Spanish" if body.get("lang") == "es" else "English"}, is_new, total)
     return {"ok": True}
+
+
+def _one_line(v: str) -> str:
+    return re.sub(r"[\r\n]+", " ", v)
+
+
+def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
+    msg = EmailMessage()
+    who = _one_line(row["name"])
+    msg["Subject"] = (f"New Kite sign-up: {who} (#{total})" if is_new
+                      else f"Kite sign-up updated: {who}")
+    msg["From"] = f"Kite <{NOTIFY_FROM}>"
+    msg["To"] = NOTIFY_TO
+    msg["Reply-To"] = _one_line(row["email"])
+    msg.set_content(
+        ("A new parent joined the founding families.\n\n" if is_new
+         else "A parent updated their sign-up.\n\n")
+        + f"Name: {who}\n"
+        f"Email: {_one_line(row['email'])}\n"
+        f"Child's age: {row['kid_age']}\n"
+        f"Biggest worry: {row['worry']}\n"
+        f"Devices: {row['devices']}\n"
+        f"Language: {row['language']}\n"
+        f"Page: {row['lang']}\n\n"
+        f"Total sign-ups: {total}\n"
+        f"See everyone: {SITE_URL}/admin?token=(your admin token)\n\n"
+        "Tip: hit Reply to write to this parent directly.\n"
+    )
+    return msg
+
+
+def send_alert(msg: EmailMessage) -> None:
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as s:
+            s.starttls()
+            s.login(SMTP_USER, SMTP_PASS)
+            s.send_message(msg)
+    except Exception as e:  # never let email trouble break a sign-up
+        print(f"signup alert failed: {type(e).__name__}: {e}", flush=True)
+
+
+def notify_signup(row: dict, is_new: bool, total: int) -> None:
+    if not (SMTP_USER and SMTP_PASS):
+        return
+    threading.Thread(target=send_alert, args=(signup_alert(row, is_new, total),), daemon=True).start()
 
 
 def require_admin(request: Request) -> None:

@@ -73,7 +73,7 @@ def test_devices_stored_and_counted(tmp_path):
     csv = c.get("/admin/signups.csv?token=secret-token").text
     assert '"iPhone, iPad"' in csv and ",Android," in csv
     page = c.get("/admin?token=secret-token").text
-    assert "<td>iPhone</td><td>2</td>" in page and "<td>iPad</td><td>1</td>" in page
+    assert "<td>iPhone<div class=bar>" in page and "<td>iPad<div class=bar><span style='width:50%'></span></div></td><td>1</td>" in page
 
 def test_spanish_pages(tmp_path):
     c, _ = make_client(tmp_path)
@@ -92,7 +92,7 @@ def test_spanish_errors_and_language_saved(tmp_path):
     assert c.post("/api/waitlist", json={**GOOD, "lang": "es", "language": "Spanish"}).status_code == 200
     csv = c.get("/admin/signups.csv?token=secret-token").text
     assert csv.splitlines()[0].endswith("language,source") and ",Spanish," in csv
-    assert "<td>Spanish</td><td>1</td>" in c.get("/admin?token=secret-token").text
+    assert "<td>Spanish<div class=bar>" in c.get("/admin?token=secret-token").text
 
 def test_spanish_page_is_up_to_date():
     import subprocess, sys, pathlib
@@ -126,7 +126,7 @@ def test_multiple_children(tmp_path):
     csv_text = c.get("/admin/signups.csv?token=secret-token").text
     assert "13, Under 10" in csv_text
     page = c.get("/admin?token=secret-token").text
-    assert "2 children across all families" in page
+    assert "<b>2</b><span>children</span>" in page
 
 
 def test_admin_test_email(tmp_path, monkeypatch):
@@ -163,3 +163,11 @@ def test_alert_log_on_admin(tmp_path, monkeypatch):
     m.send_alert(msg)
     page = c.get("/admin?token=secret-token").text
     assert "Recent alert emails" in page and "refused ***" in page and "pw-9" not in page and "Sent to" in page
+
+
+def test_admin_lists_people_safely(tmp_path):
+    c, m = make_client(tmp_path)
+    c.post("/api/waitlist", json={**GOOD, "name": "<script>x</script>"})
+    page = c.get("/admin?token=secret-token").text
+    assert "Everyone who’s joined" in page and "sarah@example.com" in page
+    assert "<script>x" not in page and "&lt;script&gt;" in page

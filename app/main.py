@@ -8,6 +8,7 @@ import io
 import os
 import re
 import secrets
+from datetime import datetime, timezone
 import smtplib
 import sqlite3
 import threading
@@ -37,6 +38,7 @@ SMTP_PASS = os.environ.get("KITE_SMTP_PASS", "").strip()
 NOTIFY_TO = os.environ.get("KITE_NOTIFY_TO", "").strip() or CONTACT_EMAIL
 # Send from the account we log in with (iCloud refuses other From addresses); alerts still go to NOTIFY_TO.
 NOTIFY_FROM = os.environ.get("KITE_NOTIFY_FROM", "").strip() or SMTP_USER or CONTACT_EMAIL
+ADMIN_TZ = os.environ.get("KITE_ADMIN_TZ", "America/New_York")
 SITE_URL = os.environ.get("KITE_SITE_URL", "https://askkite.app").rstrip("/")
 
 MAX_CHILDREN = 6
@@ -452,19 +454,65 @@ def admin_summary(request: Request):
                 kids_total += 1
     groups["kid_age"] = [{"k": a, "n": n} for a, n in age_counts.items() if n]
     groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
+    with closing(db()) as conn:
+        people = conn.execute(
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source FROM signups ORDER BY id DESC"
+        ).fetchall()
+        week = conn.execute("SELECT COUNT(*) FROM signups WHERE created_at >= datetime('now', '-7 days')").fetchone()[0]
+    try:
+        from zoneinfo import ZoneInfo
+        tz, tz_name = ZoneInfo(ADMIN_TZ), "Eastern"
+    except Exception:
+        tz, tz_name = timezone.utc, "UTC"
+
+    def when(ts: str) -> str:
+        try:
+            d = datetime.strptime(ts, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).astimezone(tz)
+            return d.strftime("%a %-d %b, %-I:%M %p")
+        except Exception:
+            return ts
+
+    e = _h.escape
+    spanish = sum(1 for p in people if p["language"] in ("Spanish", "Both"))
+
     def table(title, rows):
-        items = "".join(f"<tr><td>{r['k'] or 'Not asked'}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
-        return f"<h2>{title}</h2><table>{items}</table>"
-    token = request.query_params.get("token", "")
-    html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
+        top = max([r["n"] for r in rows] or [1])
+        items = "".join(
+            f"<tr><td>{e(r['k'] or 'Not asked')}<div class=bar><span style='width:{round(100 * r['n'] / top)}%'></span></div></td><td>{r['n']}</td></tr>"
+            for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
+        return f"<h2>{title}</h2><table class=agg>{items}</table>"
+
+    cards = "".join(f"""<div class=person>
+  <div class=top><b>{e(p['name'])}</b><span>{e(when(p['created_at']))}</span></div>
+  <a href="mailto:{e(p['email'])}">{e(p['email'])}</a>
+  <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span><span class=c-worry>{e(p['worry'])}</span>
+  <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}</div></div>"""
+        for p in people) or "<p>No sign-ups yet.</p>"
+
+    html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>
 <title>Kite waitlist</title>
-<style>body{{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 20px;color:#14213D}}
-h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;border-bottom:1px solid #E3E8F0}}
-td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
-<h1>Kite waitlist: {total} sign-ups</h1>
+<style>body{{font-family:system-ui;max-width:680px;margin:32px auto;padding:0 18px;color:#14213D;background:#F4F8FF}}
+h1{{color:#1F6FE5;margin:0 0 6px}}h2{{margin:28px 0 10px;font-size:20px}}a{{color:#1F6FE5}}
+.stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}}
+.stat{{background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 4px 14px rgba(31,111,229,.07)}}
+.stat b{{display:block;font-size:28px;color:#1F6FE5}}.stat span{{font-size:12px;color:#5B6B82;font-weight:700}}
+.person{{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 4px 14px rgba(31,111,229,.07)}}
+.person .top{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}.person .top span{{font-size:13px;color:#5B6B82}}
+.person a{{font-size:14px;word-break:break-all}}
+.chips{{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}.chips span{{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#EEF3FB}}
+.chips .c-age{{background:#EAF2FF;color:#1F6FE5}}.chips .c-worry{{background:#FFF1EC;color:#C2410C}}
+table{{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden}}td{{padding:10px 12px;border-bottom:1px solid #E3E8F0;vertical-align:top}}
+.agg td:last-child{{text-align:right;font-weight:700;width:40px}}
+.bar{{height:6px;border-radius:3px;background:#EEF3FB;margin-top:6px}}.bar span{{display:block;height:100%;border-radius:3px;background:#1F6FE5}}
+@media(max-width:520px){{.stats{{grid-template-columns:repeat(2,1fr)}}}}</style>
+<h1>Kite waitlist</h1>
 <p><a href="/admin/signups.csv">Download CSV</a> · <a href="/admin/test-email">Send a test alert email</a></p>
-{alerts_html}
-{table("Biggest worry", groups["worry"])}{table(f"Children’s ages ({kids_total} children across all families)", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
+<div class=stats><div class=stat><b>{total}</b><span>families</span></div><div class=stat><b>{kids_total}</b><span>children</span></div>
+<div class=stat><b>{week}</b><span>this week</span></div><div class=stat><b>{spanish}</b><span>want Spanish</span></div></div>
+<h2>Everyone who’s joined <span style="font-weight:400;font-size:14px;color:#5B6B82">(newest first, {tz_name} time)</span></h2>
+{cards}
+{table("Biggest worry", groups["worry"])}{table("Children’s ages", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}
+{alerts_html}"""
     return HTMLResponse(html)
 
 

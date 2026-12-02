@@ -66,6 +66,8 @@ body.menu-open .cine{visibility:hidden}
 .kid-x{flex:none;width:34px;height:34px;border-radius:17px;border:1px solid #D5DEEC;background:#FFFFFF;color:#5B6B82;font-size:18px;line-height:1;cursor:pointer}
 .add-kid{align-self:flex-start;margin-top:2px;padding:8px 14px;border-radius:999px;border:1.5px dashed #1F6FE5;background:#FFFFFF;color:#1F6FE5;font-weight:800;font-size:14px;cursor:pointer}
 .add-kid[hidden]{display:none}
+.share-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:0;border-radius:999px;background:#FFC93C;color:#14213D;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(255,180,0,.3)}
+.copy-btn{padding:8px 14px;border:0;background:none;color:#1F6FE5;font-family:inherit;font-size:15px;font-weight:800;text-decoration:underline;cursor:pointer}
 .dial-wrap{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
 .lvl{cursor:pointer;opacity:.62;border:2px solid transparent;transition:opacity .2s,box-shadow .2s,border-color .2s}
 .lvl:hover{opacity:.85}
@@ -646,7 +648,15 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
       <p style="font-size: 18px; line-height: 1.5; color: #E3ECFA; max-width: 600px">Kite se está creando con los padres, no solo para ellos. Únete a nuestras familias fundadoras para probarlo primero, contarnos qué es importante para tu familia y ayudar a fijar el estándar de cómo la IA cuida de los niños.</p>
       <p style="font-size: 16px; line-height: 1.5; color: #E3ECFA; max-width: 560px">Kite costará <span style="color: #FFC93C; font-weight: 800">12 $ al mes</span> en su lanzamiento. No tienes que pagar nada ahora.</p>
       <p style="font-size: 16px; line-height: 1.5; color: #FFFFFF; font-weight: 800; max-width: 560px">Qué pasa después: estarás entre los primeros en probar Kite y te pediremos tu opinión por el camino.</p>
-      <div id="joined" hidden style="padding: 18px 26px; border-radius: 20px; background: #FFFFFF; color: #14213D; font-size: 17px; font-weight: 800" role="status">Gracias por ayudar a dar forma a Kite. Te escribiremos pronto.</div>
+      <div id="joined" hidden style="padding: 24px 26px; border-radius: 20px; background: #FFFFFF; color: #14213D; display: flex; flex-direction: column; gap: 14px; align-items: center" role="status">
+        <p style="font-size: 17px; font-weight: 800">Gracias por ayudar a dar forma a Kite. Te escribiremos pronto.</p>
+        <div style="width: 100%; height: 1px; background: #E3E8F0"></div>
+        <p style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">¿Conoces a algún padre o madre a quien le interese?</p>
+        <p style="font-size: 15px; line-height: 1.5; color: #3D4B63; max-width: 420px">Comparte tu enlace personal. Cuantas más familias se unan, mejor será Kite para todos los niños.</p>
+        <button type="button" id="share-btn" class="share-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span>Compártelo con un amigo</span></button>
+        <button type="button" id="copy-btn" class="copy-btn">Copiar mi enlace</button>
+        <p id="share-note" hidden style="font-size: 14px; font-weight: 800; color: #0E7A55">Enlace copiado. Pégalo en un mensaje para un amigo.</p>
+      </div>
       <form id="waitlist-form" class="form-grid" novalidate style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 24px; border-radius: 24px; background: #FFFFFF; color: #14213D; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu nombre<input class="fld" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="p. ej., Sara" required></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Correo electrónico<input class="fld" name="email" type="email" autocomplete="email" maxlength="200" placeholder="tu@correo.com" required></label>

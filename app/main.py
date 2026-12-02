@@ -108,6 +108,8 @@ def init_db() -> None:
         cols = {r[1] for r in conn.execute("PRAGMA table_info(signups)")}
         if "language" not in cols:
             conn.execute("ALTER TABLE signups ADD COLUMN language TEXT")
+        if "referred_by" not in cols:
+            conn.execute("ALTER TABLE signups ADD COLUMN referred_by TEXT")
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -242,21 +244,40 @@ async def join_waitlist(request: Request):
         raise HTTPException(status_code=429, detail=m["rate"])
 
     source = (request.headers.get("referer") or "")[:300]
+    ref = str(body.get("ref") or "").strip().lower()
+    ref = ref if re.fullmatch(r"[a-z2-7]{8}", ref) and ref != ref_code(email) else None
     with closing(db()) as conn, conn:
         is_new = conn.execute("SELECT 1 FROM signups WHERE email = ?", (email,)).fetchone() is None
         conn.execute(
-            """INSERT INTO signups (email, name, kid_age, worry, phone, language, source)
-               VALUES (?, ?, ?, ?, ?, ?, ?)
+            """INSERT INTO signups (email, name, kid_age, worry, phone, language, source, referred_by)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET
                  name=excluded.name, kid_age=excluded.kid_age, worry=excluded.worry,
-                 phone=excluded.phone, language=excluded.language, updated_at=datetime('now')""",
-            (email, name, kid_age, worry, phone, language, source),
+                 phone=excluded.phone, language=excluded.language,
+                 referred_by=COALESCE(signups.referred_by, excluded.referred_by),
+                 updated_at=datetime('now')""",
+            (email, name, kid_age, worry, phone, language, source, ref),
         )
         total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
+        referrer = referrer_names(conn).get(ref) if ref else None
     notify_signup({"name": name, "email": email, "kid_age": kid_age, "worry": worry,
-                   "devices": phone, "language": language,
+                   "devices": phone, "language": language, "referrer": referrer or "",
                    "lang": "Spanish" if body.get("lang") == "es" else "English"}, is_new, total)
-    return {"ok": True}
+    return {"ok": True, "ref": ref_code(email)}
+
+
+REF_SECRET = (os.environ.get("KITE_REF_SECRET") or os.environ.get("KITE_ADMIN_TOKEN") or "kite").encode()
+
+
+def ref_code(email: str) -> str:
+    """Short, stable, unguessable share code for a parent (no personal data in the link)."""
+    import base64, hashlib, hmac
+    digest = hmac.new(REF_SECRET, email.lower().encode(), hashlib.sha256).digest()
+    return base64.b32encode(digest)[:8].decode().lower()
+
+
+def referrer_names(conn) -> dict:
+    return {ref_code(r["email"]): r["name"] for r in conn.execute("SELECT email, name FROM signups")}
 
 
 def _one_line(v: str) -> str:
@@ -280,9 +301,11 @@ def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
         f"Biggest worry: {row['worry']}\n"
         f"Devices: {row['devices']}\n"
         f"Language: {row['language']}\n"
-        f"Page: {row['lang']}\n\n"
+        f"Page: {row['lang']}\n"
+        + (f"Referred by: {_one_line(row['referrer'])}\n" if row.get("referrer") else "")
+        + "\n"
         f"Total sign-ups: {total}\n"
-        f"See everyone: {SITE_URL}/admin?token=(your admin token)\n\n"
+        f"See everyone: {SITE_URL}/admin\n\n"
         "Tip: hit Reply to write to this parent directly.\n"
     )
     return msg
@@ -376,13 +399,16 @@ def export_csv(request: Request):
     require_admin(request)
     with closing(db()) as conn:
         rows = conn.execute(
-            "SELECT created_at, name, email, kid_age, worry, phone, language, source FROM signups ORDER BY id"
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by FROM signups ORDER BY id"
         ).fetchall()
+        names_by_ref = referrer_names(conn)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["joined_utc", "name", "email", "children_ages", "worry", "devices", "language", "source"])
+    w.writerow(["joined_utc", "name", "email", "children_ages", "worry", "devices", "language", "source", "referred_by"])
     for r in rows:
-        w.writerow([r[k] for k in r.keys()])
+        vals = [r[k] for k in r.keys()]
+        vals[-1] = names_by_ref.get(r["referred_by"], r["referred_by"] or "")
+        w.writerow(vals)
     return Response(
         buf.getvalue(),
         media_type="text/csv",
@@ -456,8 +482,9 @@ def admin_summary(request: Request):
     groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
     with closing(db()) as conn:
         people = conn.execute(
-            "SELECT created_at, name, email, kid_age, worry, phone, language, source FROM signups ORDER BY id DESC"
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by FROM signups ORDER BY id DESC"
         ).fetchall()
+        names_by_ref = referrer_names(conn)
         week = conn.execute("SELECT COUNT(*) FROM signups WHERE created_at >= datetime('now', '-7 days')").fetchone()[0]
     try:
         from zoneinfo import ZoneInfo
@@ -474,6 +501,11 @@ def admin_summary(request: Request):
 
     e = _h.escape
     spanish = sum(1 for p in people if p["language"] in ("Spanish", "Both"))
+    brought = {}
+    for p in people:
+        if p["referred_by"]:
+            brought[p["referred_by"]] = brought.get(p["referred_by"], 0) + 1
+    referred_total = sum(brought.values())
 
     def table(title, rows):
         top = max([r["n"] for r in rows] or [1])
@@ -486,7 +518,9 @@ def admin_summary(request: Request):
   <div class=top><b>{e(p['name'])}</b><span>{e(when(p['created_at']))}</span></div>
   <a href="mailto:{e(p['email'])}">{e(p['email'])}</a>
   <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span><span class=c-worry>{e(p['worry'])}</span>
-  <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}</div></div>"""
+  <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}
+  {f"<span class=c-ref>Referred by {e(names_by_ref.get(p['referred_by'], 'a parent'))}</span>" if p['referred_by'] else ""}
+  {f"<span class=c-star>⭐ Brought {brought[ref_code(p['email'])]} {'family' if brought[ref_code(p['email'])] == 1 else 'families'}</span>" if ref_code(p['email']) in brought else ""}</div></div>"""
         for p in people) or "<p>No sign-ups yet.</p>"
 
     html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>
@@ -500,7 +534,7 @@ h1{{color:#1F6FE5;margin:0 0 6px}}h2{{margin:28px 0 10px;font-size:20px}}a{{colo
 .person .top{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}.person .top span{{font-size:13px;color:#5B6B82}}
 .person a{{font-size:14px;word-break:break-all}}
 .chips{{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}.chips span{{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#EEF3FB}}
-.chips .c-age{{background:#EAF2FF;color:#1F6FE5}}.chips .c-worry{{background:#FFF1EC;color:#C2410C}}
+.chips .c-age{{background:#EAF2FF;color:#1F6FE5}}.chips .c-ref{{background:#E3F7EE;color:#0E7A55}}.chips .c-star{{background:#FFF6D6;color:#8A5A00}}.chips .c-worry{{background:#FFF1EC;color:#C2410C}}
 table{{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden}}td{{padding:10px 12px;border-bottom:1px solid #E3E8F0;vertical-align:top}}
 .agg td:last-child{{text-align:right;font-weight:700;width:40px}}
 .bar{{height:6px;border-radius:3px;background:#EEF3FB;margin-top:6px}}.bar span{{display:block;height:100%;border-radius:3px;background:#1F6FE5}}
@@ -508,7 +542,7 @@ table{{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;ov
 <h1>Kite waitlist</h1>
 <p><a href="/admin/signups.csv">Download CSV</a> · <a href="/admin/test-email">Send a test alert email</a></p>
 <div class=stats><div class=stat><b>{total}</b><span>families</span></div><div class=stat><b>{kids_total}</b><span>children</span></div>
-<div class=stat><b>{week}</b><span>this week</span></div><div class=stat><b>{spanish}</b><span>want Spanish</span></div></div>
+<div class=stat><b>{week}</b><span>this week</span></div><div class=stat><b>{referred_total}</b><span>referred by a friend</span></div></div>
 <h2>Everyone who’s joined <span style="font-weight:400;font-size:14px;color:#5B6B82">(newest first, {tz_name} time)</span></h2>
 {cards}
 {table("Biggest worry", groups["worry"])}{table("Children’s ages", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}

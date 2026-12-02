@@ -20,7 +20,7 @@ def test_page_serves(tmp_path):
 
 def test_signup_saved_and_deduped(tmp_path):
     c, m = make_client(tmp_path)
-    assert c.post("/api/waitlist", json=GOOD).json() == {"ok": True}
+    assert c.post("/api/waitlist", json=GOOD).json()["ok"] is True
     assert c.post("/api/waitlist", json={**GOOD, "kid_age": "14"}).status_code == 200
     csv = c.get("/admin/signups.csv?token=secret-token").text
     lines = csv.strip().splitlines()
@@ -91,7 +91,7 @@ def test_spanish_errors_and_language_saved(tmp_path):
     assert r.status_code == 400 and r.json()["detail"] == "Escribe tu nombre."
     assert c.post("/api/waitlist", json={**GOOD, "lang": "es", "language": "Spanish"}).status_code == 200
     csv = c.get("/admin/signups.csv?token=secret-token").text
-    assert csv.splitlines()[0].endswith("language,source") and ",Spanish," in csv
+    assert csv.splitlines()[0].endswith("language,source,referred_by") and ",Spanish," in csv
     assert "<td>Spanish<div class=bar>" in c.get("/admin?token=secret-token").text
 
 def test_spanish_page_is_up_to_date():
@@ -171,3 +171,19 @@ def test_admin_lists_people_safely(tmp_path):
     page = c.get("/admin?token=secret-token").text
     assert "Everyone who’s joined" in page and "sarah@example.com" in page
     assert "<script>x" not in page and "&lt;script&gt;" in page
+
+
+def test_referrals(tmp_path):
+    c, m = make_client(tmp_path)
+    ref = c.post("/api/waitlist", json=GOOD).json()["ref"]
+    assert len(ref) == 8 and GOOD["email"].split("@")[0] not in ref
+    # friend joins through Sarah's link
+    c.post("/api/waitlist", json={**GOOD, "name": "Jo", "email": "jo@x.com", "ref": ref})
+    # junk and self-referrals are ignored
+    c.post("/api/waitlist", json={**GOOD, "name": "Al", "email": "al@x.com", "ref": "<bad>"})
+    c.post("/api/waitlist", json={**GOOD, "ref": ref})
+    page = c.get("/admin?token=secret-token").text
+    assert "Referred by Sarah" in page and "Brought 1 family" in page
+    assert "<b>1</b><span>referred by a friend</span>" in page
+    csv_text = c.get("/admin/signups.csv?token=secret-token").text
+    assert csv_text.strip().splitlines()[2].endswith(",Sarah")

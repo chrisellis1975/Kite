@@ -6,6 +6,8 @@
       email: 'Please check your email address.',
       age: 'Please choose each child’s age.',
       addKid: '+ Add another child',
+      shareTitle: 'Kite',
+      shareText: 'I just joined the founding families for Kite, an AI keyboard that coaches children as they type online. Thought you might like it too:',
       removeKid: 'Remove this child',
       worry: 'Please choose your biggest worry.',
       language: 'Please choose your preferred language.',
@@ -19,6 +21,8 @@
       email: 'Revisa tu correo electrónico.',
       age: 'Elige la edad de cada hijo.',
       addKid: '+ Añadir otro hijo',
+      shareTitle: 'Kite',
+      shareText: 'Acabo de unirme a las familias fundadoras de Kite, un teclado con IA que guía a los niños mientras escriben en internet. Creo que te puede interesar:',
       removeKid: 'Quitar este hijo',
       worry: 'Elige tu mayor preocupación.',
       language: 'Elige tu idioma preferido.',
@@ -134,6 +138,33 @@
     });
   }
 
+  // Referrals: remember who shared the link, and let new families share their own
+  var incomingRef = '';
+  try {
+    var r = new URLSearchParams(location.search).get('r') || sessionStorage.getItem('kite_ref') || '';
+    if (/^[a-z2-7]{8}$/.test(r)) { incomingRef = r; sessionStorage.setItem('kite_ref', r); }
+  } catch (e) {}
+
+  function setupShare(ref) {
+    var shareBtn = document.getElementById('share-btn');
+    var copyBtn = document.getElementById('copy-btn');
+    var note = document.getElementById('share-note');
+    if (!shareBtn) return;
+    var url = location.origin + (LANG === 'es' ? '/es' : '/') + (ref ? '?r=' + ref : '');
+    function copy() {
+      var done = function () { note.hidden = false; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { window.prompt('', url); });
+      } else { window.prompt('', url); }
+    }
+    shareBtn.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: T.shareTitle, text: T.shareText, url: url }).catch(function () {});
+      } else { copy(); }
+    });
+    copyBtn.addEventListener('click', copy);
+  }
+
   function showError(msg) { err.textContent = msg; err.hidden = false; }
   form.addEventListener('input', function () { err.hidden = true; });
   form.addEventListener('change', function () { err.hidden = true; });
@@ -150,6 +181,7 @@
       language: data.get('language') || '',
       devices: data.getAll('devices'),
       website: data.get('website') || '',
+      ref: incomingRef,
       lang: LANG
     };
     if (!payload.name) return showError(T.name);
@@ -168,10 +200,12 @@
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (body) {
         if (!res.ok) throw new Error(body.detail || T.error);
+        return body;
       });
-    }).then(function () {
+    }).then(function (body) {
       form.hidden = true;
       joined.hidden = false;
+      setupShare(body && body.ref);
     }).catch(function (e2) {
       showError(typeof e2.message === 'string' ? e2.message : T.error);
       btn.disabled = false;

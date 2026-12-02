@@ -35,7 +35,8 @@ SMTP_PORT = int(os.environ.get("KITE_SMTP_PORT", "587"))
 SMTP_USER = os.environ.get("KITE_SMTP_USER", "").strip()
 SMTP_PASS = os.environ.get("KITE_SMTP_PASS", "").strip()
 NOTIFY_TO = os.environ.get("KITE_NOTIFY_TO", "").strip() or CONTACT_EMAIL
-NOTIFY_FROM = os.environ.get("KITE_NOTIFY_FROM", "").strip() or CONTACT_EMAIL
+# Send from the account we log in with (iCloud refuses other From addresses); alerts still go to NOTIFY_TO.
+NOTIFY_FROM = os.environ.get("KITE_NOTIFY_FROM", "").strip() or SMTP_USER or CONTACT_EMAIL
 SITE_URL = os.environ.get("KITE_SITE_URL", "https://askkite.app").rstrip("/")
 
 MAX_CHILDREN = 6

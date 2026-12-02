@@ -122,3 +122,15 @@ def test_multiple_children(tmp_path):
     assert "13, Under 10" in csv_text
     page = c.get("/admin?token=secret-token").text
     assert "2 children across all families" in page
+
+
+def test_admin_test_email(tmp_path, monkeypatch):
+    c, m = make_client(tmp_path)
+    assert c.get("/admin/test-email").status_code == 404
+    r = c.get("/admin/test-email?token=secret-token")
+    assert r.status_code == 200 and "Not sent" in r.text
+    monkeypatch.setattr(m, "SMTP_USER", "me@icloud.com"); monkeypatch.setattr(m, "SMTP_PASS", "pw-123")
+    def boom(msg): raise RuntimeError("auth failed for pw-123")
+    monkeypatch.setattr(m, "deliver", boom)
+    r = c.get("/admin/test-email?token=secret-token")
+    assert "Failed: RuntimeError" in r.text and "pw-123" not in r.text

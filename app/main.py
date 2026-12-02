@@ -285,18 +285,24 @@ def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
     return msg
 
 
+def deliver(msg: EmailMessage) -> None:
+    with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as s:
+        s.starttls()
+        s.login(SMTP_USER, SMTP_PASS)
+        s.send_message(msg)
+
+
 def send_alert(msg: EmailMessage) -> None:
     try:
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as s:
-            s.starttls()
-            s.login(SMTP_USER, SMTP_PASS)
-            s.send_message(msg)
+        deliver(msg)
+        print(f"signup alert sent to {NOTIFY_TO}", flush=True)
     except Exception as e:  # never let email trouble break a sign-up
         print(f"signup alert failed: {type(e).__name__}: {e}", flush=True)
 
 
 def notify_signup(row: dict, is_new: bool, total: int) -> None:
     if not (SMTP_USER and SMTP_PASS):
+        print("signup alert skipped: KITE_SMTP_USER / KITE_SMTP_PASS not set", flush=True)
         return
     threading.Thread(target=send_alert, args=(signup_alert(row, is_new, total),), daemon=True).start()
 
@@ -324,6 +330,31 @@ def export_csv(request: Request):
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=kite-waitlist.csv"},
     )
+
+
+@app.get("/admin/test-email", include_in_schema=False)
+def admin_test_email(request: Request):
+    """Send a test alert right now and show exactly what happened."""
+    require_admin(request)
+    lines = [f"SMTP server: {SMTP_HOST}:{SMTP_PORT}",
+             f"KITE_SMTP_USER set: {'yes (' + SMTP_USER + ')' if SMTP_USER else 'NO'}",
+             f"KITE_SMTP_PASS set: {'yes' if SMTP_PASS else 'NO'}",
+             f"Sending from: {NOTIFY_FROM}", f"Sending to: {NOTIFY_TO}", ""]
+    if not (SMTP_USER and SMTP_PASS):
+        lines.append("Not sent: add KITE_SMTP_USER and KITE_SMTP_PASS in Render > kite > Environment.")
+    else:
+        msg = EmailMessage()
+        msg["Subject"] = "Kite test alert"
+        msg["From"] = f"Kite <{NOTIFY_FROM}>"
+        msg["To"] = NOTIFY_TO
+        msg.set_content("If you can read this, sign-up alerts are working.")
+        try:
+            deliver(msg)
+            lines.append("Sent. Check the inbox for " + NOTIFY_TO + " (and Junk) in the next minute.")
+        except Exception as e:
+            err = str(e).replace(SMTP_PASS, "***")
+            lines.append(f"Failed: {type(e).__name__}: {err}")
+    return Response("\n".join(lines), media_type="text/plain")
 
 
 @app.get("/admin", include_in_schema=False)

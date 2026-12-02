@@ -110,3 +110,15 @@ def test_signup_alert(tmp_path, monkeypatch):
     assert sent[0]["Reply-To"] == GOOD["email"].lower() and sent[0]["Bcc"] is None
     assert sent[1]["Subject"].startswith("Kite sign-up updated")
     assert "Biggest worry" in sent[0].get_content()
+
+
+def test_multiple_children(tmp_path):
+    c, m = make_client(tmp_path)
+    assert c.post("/api/waitlist", json={**GOOD, "kid_ages": ["13", "Under 10"]}).status_code == 200
+    assert c.post("/api/waitlist", json={**GOOD, "email": "b@x.com", "kid_ages": []}).status_code == 400
+    assert c.post("/api/waitlist", json={**GOOD, "email": "c@x.com", "kid_ages": ["13", "99"]}).status_code == 400
+    assert c.post("/api/waitlist", json={**GOOD, "email": "d@x.com", "kid_ages": ["12"] * 7}).status_code == 400
+    csv_text = c.get("/admin/signups.csv?token=secret-token").text
+    assert "13, Under 10" in csv_text
+    page = c.get("/admin?token=secret-token").text
+    assert "2 children across all families" in page

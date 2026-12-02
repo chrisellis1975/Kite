@@ -4,7 +4,9 @@
     en: {
       name: 'Please add your first name.',
       email: 'Please check your email address.',
-      age: 'Please choose your child’s age.',
+      age: 'Please choose each child’s age.',
+      addKid: '+ Add another child',
+      removeKid: 'Remove this child',
       worry: 'Please choose your biggest worry.',
       language: 'Please choose your preferred language.',
       devices: 'Please choose at least one device.',
@@ -15,7 +17,9 @@
     es: {
       name: 'Escribe tu nombre.',
       email: 'Revisa tu correo electrónico.',
-      age: 'Elige la edad de tu hijo.',
+      age: 'Elige la edad de cada hijo.',
+      addKid: '+ Añadir otro hijo',
+      removeKid: 'Quitar este hijo',
       worry: 'Elige tu mayor preocupación.',
       language: 'Elige tu idioma preferido.',
       devices: 'Elige al menos un dispositivo.',
@@ -101,6 +105,35 @@
   var err = document.getElementById('form-error');
   var joined = document.getElementById('joined');
 
+  // Children's ages: one select per child, up to 6
+  var kidList = document.getElementById('kid-list');
+  var addKid = document.getElementById('add-kid');
+  var MAX_KIDS = 6;
+  function syncKids() {
+    var rows = kidList.querySelectorAll('.kid-row');
+    addKid.hidden = rows.length >= MAX_KIDS;
+  }
+  if (kidList && addKid) {
+    addKid.textContent = T.addKid;
+    addKid.addEventListener('click', function () {
+      var first = kidList.querySelector('.kid-row');
+      var row = first.cloneNode(true);
+      var sel = row.querySelector('select');
+      sel.value = '';
+      sel.required = false;
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'kid-x';
+      x.setAttribute('aria-label', T.removeKid);
+      x.textContent = '×';
+      x.addEventListener('click', function () { row.remove(); syncKids(); });
+      row.appendChild(x);
+      kidList.appendChild(row);
+      sel.focus();
+      syncKids();
+    });
+  }
+
   function showError(msg) { err.textContent = msg; err.hidden = false; }
   form.addEventListener('input', function () { err.hidden = true; });
   form.addEventListener('change', function () { err.hidden = true; });
@@ -112,7 +145,7 @@
     var payload = {
       name: (data.get('name') || '').trim(),
       email: (data.get('email') || '').trim(),
-      kid_age: data.get('kid_age') || '',
+      kid_ages: data.getAll('kid_age').filter(function (a) { return a; }),
       worry: data.get('worry') || '',
       language: data.get('language') || '',
       devices: data.getAll('devices'),
@@ -121,7 +154,7 @@
     };
     if (!payload.name) return showError(T.name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError(T.email);
-    if (!payload.kid_age) return showError(T.age);
+    if (!payload.kid_ages.length || payload.kid_ages.length !== data.getAll('kid_age').length) return showError(T.age);
     if (!payload.worry) return showError(T.worry);
     if (!payload.language) return showError(T.language);
     if (!payload.devices.length) return showError(T.devices);

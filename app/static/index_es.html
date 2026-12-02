@@ -58,6 +58,14 @@ body.menu-open .cine{visibility:hidden}
 .kids-kb{position:absolute;left:50%;top:24px;width:min(860px,120%);transform:translateX(-50%) rotate(-8deg);opacity:.04;pointer-events:none;z-index:0}
 #kids>*:not(.kids-kb){position:relative;z-index:1}
 #kids{overflow-x:clip}
+.kid-list{display:flex;flex-wrap:wrap;gap:10px 16px}
+.kid-row{display:flex;align-items:center;gap:6px;flex:0 0 calc(50% - 8px)}
+.kid-row:first-child::after{content:"";flex:none;width:34px}
+@media (max-width:640px){.kid-row{flex:1 1 100%}}
+.kid-row .fld{flex:1;min-width:0}
+.kid-x{flex:none;width:34px;height:34px;border-radius:17px;border:1px solid #D5DEEC;background:#FFFFFF;color:#5B6B82;font-size:18px;line-height:1;cursor:pointer}
+.add-kid{align-self:flex-start;margin-top:2px;padding:8px 14px;border-radius:999px;border:1.5px dashed #1F6FE5;background:#FFFFFF;color:#1F6FE5;font-weight:800;font-size:14px;cursor:pointer}
+.add-kid[hidden]{display:none}
 .dial-wrap{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
 .lvl{cursor:pointer;opacity:.62;border:2px solid transparent;transition:opacity .2s,box-shadow .2s,border-color .2s}
 .lvl:hover{opacity:.85}
@@ -642,9 +650,11 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
       <form id="waitlist-form" class="form-grid" novalidate style="width: 100%; max-width: 560px; box-sizing: border-box; padding: 24px; border-radius: 24px; background: #FFFFFF; color: #14213D; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu nombre<input class="fld" name="name" type="text" autocomplete="given-name" maxlength="60" placeholder="p. ej., Sara" required></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Correo electrónico<input class="fld" name="email" type="email" autocomplete="email" maxlength="200" placeholder="tu@correo.com" required></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Edad de tu hijo<select class="fld" name="kid_age" required><option value="">Elige la edad</option><option value="Under 10">Menos de 10</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="Over 15">Más de 15</option></select></label>
+        
+        <div class="kids" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D"><span id="kids-label">Edades de tus hijos <span style="font-weight: 600; color: #5B6B82">(añade a cada hijo)</span></span><div id="kid-list" class="kid-list"><div class="kid-row"><select class="fld" name="kid_age" aria-labelledby="kids-label" required><option value="">Elige la edad</option><option value="Under 10">Menos de 10</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="Over 15">Más de 15</option></select></div></div><button type="button" id="add-kid" class="add-kid">+ Añadir otro hijo</button></div>
+        
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry" required><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
         <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Idioma preferido<select class="fld" name="language" required><option value="">Elige una opción</option><option value="English">Inglés</option><option value="Spanish">Español</option><option value="Both">Ambos</option></select></label>
-        <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry" required><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
         
         <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
           <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Sus dispositivos <span style="font-weight: 600; color: #5B6B82">(marca todos los que correspondan)</span></legend>

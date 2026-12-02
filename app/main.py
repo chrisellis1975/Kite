@@ -38,6 +38,7 @@ NOTIFY_TO = os.environ.get("KITE_NOTIFY_TO", "").strip() or CONTACT_EMAIL
 NOTIFY_FROM = os.environ.get("KITE_NOTIFY_FROM", "").strip() or CONTACT_EMAIL
 SITE_URL = os.environ.get("KITE_SITE_URL", "https://askkite.app").rstrip("/")
 
+MAX_CHILDREN = 6
 AGES = {"Under 10", "10", "11", "12", "13", "14", "15", "Over 15"}
 WORRIES = {
     "Strangers contacting them",
@@ -55,7 +56,7 @@ MSG = {
         "generic": "Something went wrong. Please try again.",
         "name": "Please add your first name.",
         "email": "Please check your email address.",
-        "age": "Please choose your child’s age.",
+        "age": "Please choose each child’s age.",
         "worry": "Please choose your biggest worry.",
         "language": "Please choose your preferred language.",
         "devices": "Please choose at least one device.",
@@ -65,7 +66,7 @@ MSG = {
         "generic": "Algo salió mal. Inténtalo de nuevo.",
         "name": "Escribe tu nombre.",
         "email": "Revisa tu correo electrónico.",
-        "age": "Elige la edad de tu hijo.",
+        "age": "Elige la edad de cada hijo.",
         "worry": "Elige tu mayor preocupación.",
         "language": "Elige tu idioma preferido.",
         "devices": "Elige al menos un dispositivo.",
@@ -207,7 +208,10 @@ async def join_waitlist(request: Request):
 
     name = str(body.get("name", "")).strip()[:60]
     email = str(body.get("email", "")).strip().lower()[:200]
-    kid_age = str(body.get("kid_age", ""))
+    raw_ages = body.get("kid_ages")
+    if raw_ages is None:                              # older single-child form
+        raw_ages = [body.get("kid_age", "")]
+    ages = [str(a) for a in raw_ages] if isinstance(raw_ages, list) else []
     worry = str(body.get("worry", ""))
     language = str(body.get("language", ""))
     raw = body.get("devices")
@@ -220,8 +224,9 @@ async def join_waitlist(request: Request):
         bad(m["name"])
     if not EMAIL_RE.match(email):
         bad(m["email"])
-    if kid_age not in AGES:
+    if not 1 <= len(ages) <= MAX_CHILDREN or any(a not in AGES for a in ages):
         bad(m["age"])
+    kid_age = ", ".join(ages)
     if worry not in WORRIES:
         bad(m["worry"])
     if language not in LANGUAGES:
@@ -268,7 +273,7 @@ def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
          else "A parent updated their sign-up.\n\n")
         + f"Name: {who}\n"
         f"Email: {_one_line(row['email'])}\n"
-        f"Child's age: {row['kid_age']}\n"
+        f"Children's ages: {row['kid_age']}\n"
         f"Biggest worry: {row['worry']}\n"
         f"Devices: {row['devices']}\n"
         f"Language: {row['language']}\n"
@@ -311,7 +316,7 @@ def export_csv(request: Request):
         ).fetchall()
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["joined_utc", "name", "email", "kid_age", "worry", "devices", "language", "source"])
+    w.writerow(["joined_utc", "name", "email", "children_ages", "worry", "devices", "language", "source"])
     for r in rows:
         w.writerow([r[k] for k in r.keys()])
     return Response(
@@ -330,14 +335,24 @@ def admin_summary(request: Request):
             col: conn.execute(
                 f"SELECT {col} AS k, COUNT(*) AS n FROM signups GROUP BY {col} ORDER BY n DESC"
             ).fetchall()
-            for col in ("kid_age", "worry", "language")
+            for col in ("worry", "language")
         }
         device_rows = conn.execute("SELECT phone FROM signups").fetchall()
+        age_rows = conn.execute("SELECT kid_age FROM signups").fetchall()
     counts = {d: 0 for d in DEVICES}
     for (val,) in device_rows:
         for d in (val or "").split(", "):
             if d in counts:
                 counts[d] += 1
+    age_order = ["Under 10", "10", "11", "12", "13", "14", "15", "Over 15"]
+    age_counts = {a: 0 for a in age_order}
+    kids_total = 0
+    for (val,) in age_rows:
+        for a in (val or "").split(", "):
+            if a in age_counts:
+                age_counts[a] += 1
+                kids_total += 1
+    groups["kid_age"] = [{"k": a, "n": n} for a, n in age_counts.items() if n]
     groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
     def table(title, rows):
         items = "".join(f"<tr><td>{r['k'] or 'Not asked'}</td><td>{r['n']}</td></tr>" for r in rows) or "<tr><td colspan=2>None yet</td></tr>"
@@ -350,7 +365,7 @@ h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;b
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
 <p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
-{table("Biggest worry", groups["worry"])}{table("Child’s age", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
+{table("Biggest worry", groups["worry"])}{table(f"Children’s ages ({kids_total} children across all families)", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
     return HTMLResponse(html)
 
 

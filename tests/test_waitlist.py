@@ -150,3 +150,16 @@ def test_admin_token_with_plus(tmp_path):
     assert c.get("/admin?token=%20ab%2Bcd/ef==%20").status_code == 200
     assert "Sign in" in c.get("/admin?token=wrong").text
     os.environ["KITE_ADMIN_TOKEN"] = "secret-token"
+
+
+def test_alert_log_on_admin(tmp_path, monkeypatch):
+    c, m = make_client(tmp_path)
+    monkeypatch.setattr(m, "SMTP_PASS", "pw-9")
+    def boom(msg): raise RuntimeError("refused pw-9")
+    monkeypatch.setattr(m, "deliver", boom)
+    msg = m.EmailMessage(); msg["Subject"] = "New Kite sign-up: Ana (#3)"
+    m.send_alert(msg)
+    monkeypatch.setattr(m, "deliver", lambda msg: None)
+    m.send_alert(msg)
+    page = c.get("/admin?token=secret-token").text
+    assert "Recent alert emails" in page and "refused ***" in page and "pw-9" not in page and "Sent to" in page

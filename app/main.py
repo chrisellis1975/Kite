@@ -292,17 +292,33 @@ def deliver(msg: EmailMessage) -> None:
         s.send_message(msg)
 
 
+def log_alert(ok: bool, detail: str) -> None:
+    try:
+        with closing(db()) as conn, conn:
+            conn.execute("""CREATE TABLE IF NOT EXISTS alert_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                at TEXT NOT NULL DEFAULT (datetime('now')), ok INTEGER NOT NULL, detail TEXT NOT NULL)""")
+            conn.execute("INSERT INTO alert_log (ok, detail) VALUES (?, ?)", (1 if ok else 0, detail[:300]))
+    except Exception as e:
+        print(f"alert log failed: {e}", flush=True)
+
+
 def send_alert(msg: EmailMessage) -> None:
+    subject = str(msg["Subject"])
     try:
         deliver(msg)
         print(f"signup alert sent to {NOTIFY_TO}", flush=True)
+        log_alert(True, f"Sent to {NOTIFY_TO}: {subject}")
     except Exception as e:  # never let email trouble break a sign-up
-        print(f"signup alert failed: {type(e).__name__}: {e}", flush=True)
+        err = str(e).replace(SMTP_PASS, "***") if SMTP_PASS else str(e)
+        print(f"signup alert failed: {type(e).__name__}: {err}", flush=True)
+        log_alert(False, f"Failed ({type(e).__name__}: {err}): {subject}")
 
 
 def notify_signup(row: dict, is_new: bool, total: int) -> None:
     if not (SMTP_USER and SMTP_PASS):
         print("signup alert skipped: KITE_SMTP_USER / KITE_SMTP_PASS not set", flush=True)
+        log_alert(False, "Not sent: KITE_SMTP_USER / KITE_SMTP_PASS not set")
         return
     threading.Thread(target=send_alert, args=(signup_alert(row, is_new, total),), daemon=True).start()
 
@@ -400,6 +416,16 @@ def admin_test_email(request: Request):
 def admin_summary(request: Request):
     if not is_admin(request):
         return HTMLResponse(LOGIN_PAGE.format(error=""))
+    alerts = []
+    try:
+        with closing(db()) as conn:
+            alerts = conn.execute("SELECT at, ok, detail FROM alert_log ORDER BY id DESC LIMIT 10").fetchall()
+    except sqlite3.OperationalError:
+        pass
+    import html as _h
+    alerts_html = "<h2>Recent alert emails (UTC)</h2><table>" + ("".join(
+        f"<tr><td>{a['at']}</td><td>{'✅' if a['ok'] else '❌'} {_h.escape(a['detail'])}</td></tr>" for a in alerts)
+        or "<tr><td>No alert emails attempted since this was added.</td></tr>") + "</table>"
     with closing(db()) as conn:
         total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
         groups = {
@@ -436,6 +462,7 @@ h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;b
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
 <p><a href="/admin/signups.csv">Download CSV</a> · <a href="/admin/test-email">Send a test alert email</a></p>
+{alerts_html}
 {table("Biggest worry", groups["worry"])}{table(f"Children’s ages ({kids_total} children across all families)", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
     return HTMLResponse(html)
 

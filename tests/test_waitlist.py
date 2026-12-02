@@ -134,3 +134,14 @@ def test_admin_test_email(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "deliver", boom)
     r = c.get("/admin/test-email?token=secret-token")
     assert "Failed: RuntimeError" in r.text and "pw-123" not in r.text
+
+
+def test_admin_token_with_plus(tmp_path):
+    os.environ["KITE_ADMIN_TOKEN"] = "ab+cd/ef=="
+    import app.main as m
+    importlib.reload(m)
+    c = TestClient(m.app)
+    assert c.get("/admin?token=ab+cd/ef==").status_code == 200
+    assert c.get("/admin?token=%20ab%2Bcd/ef==%20").status_code == 200
+    assert c.get("/admin?token=wrong").status_code == 404
+    os.environ["KITE_ADMIN_TOKEN"] = "secret-token"

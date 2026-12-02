@@ -309,6 +309,8 @@ def notify_signup(row: dict, is_new: bool, total: int) -> None:
 
 def require_admin(request: Request) -> None:
     token = request.query_params.get("token") or request.headers.get("x-admin-token", "")
+    # A "+" in a pasted link arrives as a space, and copies often pick up stray spaces.
+    token = token.strip().replace(" ", "+")
     if not ADMIN_TOKEN or not secrets.compare_digest(token, ADMIN_TOKEN):
         raise HTTPException(status_code=404, detail="Not found")
 

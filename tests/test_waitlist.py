@@ -16,7 +16,7 @@ def test_page_serves(tmp_path):
     r = c.get("/")
     assert r.status_code == 200 and "waitlist-form" in r.text
     assert c.get("/static/site.js").status_code == 200
-    assert c.get("/healthz").json() == {"ok": True}
+    assert c.get("/healthz").json()["ok"] is True
 
 def test_signup_saved_and_deduped(tmp_path):
     c, m = make_client(tmp_path)
@@ -39,9 +39,14 @@ def test_honeypot_not_saved(tmp_path):
 
 def test_admin_protected(tmp_path):
     c, _ = make_client(tmp_path)
-    assert c.get("/admin").status_code == 404
-    assert c.get("/admin?token=wrong").status_code == 404
-    assert c.get("/admin?token=secret-token").status_code == 200
+    r = c.get("/admin")
+    assert r.status_code == 200 and "Sign in" in r.text and "Total" not in r.text
+    assert "Sign in" in c.get("/admin?token=wrong").text
+    assert c.get("/admin/signups.csv").status_code == 404
+    assert "Sign in" not in c.get("/admin?token=secret-token").text
+    assert c.post("/admin/login", content="token=wrong", headers={"content-type": "application/x-www-form-urlencoded"}).status_code == 401
+    r = c.post("/admin/login", content="token=secret-token", headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
+    assert r.status_code == 303 and "kite_admin=" in r.headers["set-cookie"]
 
 def test_rate_limit(tmp_path):
     c, _ = make_client(tmp_path)
@@ -143,5 +148,5 @@ def test_admin_token_with_plus(tmp_path):
     c = TestClient(m.app)
     assert c.get("/admin?token=ab+cd/ef==").status_code == 200
     assert c.get("/admin?token=%20ab%2Bcd/ef==%20").status_code == 200
-    assert c.get("/admin?token=wrong").status_code == 404
+    assert "Sign in" in c.get("/admin?token=wrong").text
     os.environ["KITE_ADMIN_TOKEN"] = "secret-token"

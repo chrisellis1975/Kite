@@ -169,7 +169,7 @@ def terms_es():
 
 @app.get("/healthz", include_in_schema=False)
 def healthz():
-    return {"ok": True}
+    return {"ok": True, "version": os.environ.get("RENDER_GIT_COMMIT", "")[:7]}
 
 
 def client_ip(request: Request) -> str:
@@ -307,12 +307,49 @@ def notify_signup(row: dict, is_new: bool, total: int) -> None:
     threading.Thread(target=send_alert, args=(signup_alert(row, is_new, total),), daemon=True).start()
 
 
-def require_admin(request: Request) -> None:
-    token = request.query_params.get("token") or request.headers.get("x-admin-token", "")
+ADMIN_COOKIE = "kite_admin"
+
+
+def token_ok(token: str) -> bool:
     # A "+" in a pasted link arrives as a space, and copies often pick up stray spaces.
-    token = token.strip().replace(" ", "+")
-    if not ADMIN_TOKEN or not secrets.compare_digest(token, ADMIN_TOKEN):
+    token = (token or "").strip().replace(" ", "+")
+    return bool(ADMIN_TOKEN) and secrets.compare_digest(token.encode(), ADMIN_TOKEN.encode())
+
+
+def is_admin(request: Request) -> bool:
+    return any(token_ok(t) for t in (request.query_params.get("token", ""),
+                                      request.headers.get("x-admin-token", ""),
+                                      request.cookies.get(ADMIN_COOKIE, "")) if t)
+
+
+def require_admin(request: Request) -> None:
+    if not is_admin(request):
         raise HTTPException(status_code=404, detail="Not found")
+
+
+LOGIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Kite admin</title><style>body{{font-family:system-ui,sans-serif;background:#F4F8FF;color:#14213D;margin:0;padding:40px 20px}}
+form{{max-width:420px;margin:0 auto;background:#fff;padding:28px;border-radius:20px;display:flex;flex-direction:column;gap:14px}}
+input{{font-size:17px;padding:14px;border:1px solid #C9D6EA;border-radius:12px}}button{{font-size:17px;font-weight:700;padding:14px;border:0;border-radius:999px;background:#1F6FE5;color:#fff}}
+p{{margin:0}}.err{{color:#C2410C;font-weight:700}}</style></head><body>
+<form method="post" action="/admin/login"><h1 style="margin:0;font-size:24px">Kite admin</h1>
+<p>Paste your admin token from Render (kite → Environment → KITE_ADMIN_TOKEN).</p>{error}
+<input type="password" name="token" autocomplete="current-password" placeholder="Admin token" required autofocus>
+<button type="submit">Sign in</button></form></body></html>"""
+
+
+@app.post("/admin/login", include_in_schema=False)
+async def admin_login(request: Request):
+    from urllib.parse import parse_qs
+    body = (await request.body()).decode("utf-8", "replace")[:2000]
+    token = (parse_qs(body).get("token") or [""])[0]
+    if not token_ok(token):
+        return HTMLResponse(LOGIN_PAGE.format(error='<p class="err">That token didn’t match. Copy it again from Render.</p>'), status_code=401)
+    resp = Response(status_code=303, headers={"Location": "/admin"})
+    resp.set_cookie(ADMIN_COOKIE, token.strip().replace(" ", "+"), max_age=30 * 24 * 3600,
+                    httponly=True, secure=True, samesite="strict")
+    return resp
 
 
 @app.get("/admin/signups.csv", include_in_schema=False)
@@ -361,7 +398,8 @@ def admin_test_email(request: Request):
 
 @app.get("/admin", include_in_schema=False)
 def admin_summary(request: Request):
-    require_admin(request)
+    if not is_admin(request):
+        return HTMLResponse(LOGIN_PAGE.format(error=""))
     with closing(db()) as conn:
         total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
         groups = {
@@ -397,7 +435,7 @@ def admin_summary(request: Request):
 h1{{color:#1F6FE5}}table{{border-collapse:collapse;width:100%}}td{{padding:8px;border-bottom:1px solid #E3E8F0}}
 td:last-child{{text-align:right;font-weight:700}}a{{color:#1F6FE5}}</style>
 <h1>Kite waitlist: {total} sign-ups</h1>
-<p><a href="/admin/signups.csv?token={token}">Download CSV</a></p>
+<p><a href="/admin/signups.csv">Download CSV</a> · <a href="/admin/test-email">Send a test alert email</a></p>
 {table("Biggest worry", groups["worry"])}{table(f"Children’s ages ({kids_total} children across all families)", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}"""
     return HTMLResponse(html)
 

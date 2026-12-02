@@ -53,7 +53,7 @@ def test_legal_pages(tmp_path):
     c, _ = make_client(tmp_path)
     for path in ("/privacy", "/terms"):
         r = c.get(path)
-        assert r.status_code == 200 and "{{" not in r.text and "reply to any email from kite" in r.text.lower()
+        assert r.status_code == 200 and "{{" not in r.text and "mailto:hello@askkite.app" in r.text
     os.environ["KITE_CONTACT_EMAIL"] = "hello@example.com"
     c, _ = make_client(tmp_path)
     r = c.get("/privacy")
@@ -77,7 +77,7 @@ def test_spanish_pages(tmp_path):
     assert 'href="/es/privacy"' in r.text and 'data-k="ñ"' in r.text
     for path in ("/es/privacy", "/es/terms"):
         r = c.get(path)
-        assert r.status_code == 200 and "{{" not in r.text and "responde a cualquier correo de kite" in r.text.lower()
+        assert r.status_code == 200 and "{{" not in r.text and "mailto:hello@askkite.app" in r.text
     assert 'href="/es"' in c.get("/").text
 
 def test_spanish_errors_and_language_saved(tmp_path):

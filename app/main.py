@@ -23,7 +23,7 @@ STATIC = BASE / "static"
 DATA_DIR = Path(os.environ.get("KITE_DATA_DIR", BASE.parent / "data"))
 DB_PATH = DATA_DIR / "kite.db"
 ADMIN_TOKEN = os.environ.get("KITE_ADMIN_TOKEN", "")
-CONTACT_EMAIL = os.environ.get("KITE_CONTACT_EMAIL", "").strip()
+CONTACT_EMAIL = os.environ.get("KITE_CONTACT_EMAIL", "").strip() or "hello@askkite.app"
 
 AGES = {"Under 10", "10", "11", "12", "13", "14", "15", "Over 15"}
 WORRIES = {

@@ -4,6 +4,8 @@ TEXT = {
 ', so it’s there wherever your child types. It gently steps in before something risky is sent, and your child can ask it for help anytime.': ', así que está donde tu hijo escriba. Interviene con tacto antes de que se envíe algo arriesgado, y tu hijo puede pedirle ayuda cuando quiera.',
 'Join the waitlist': 'Únete a la lista de espera',
 'How it works': 'Cómo funciona',
+'Made to fit your child': 'Hecho a la medida de tu hijo',
+'Every child takes in the world differently. Kite adapts to yours: how it looks, how it sounds, and how it talks to them.': 'Cada niño percibe el mundo a su manera. Kite se adapta al tuyo: cómo se ve, cómo suena y cómo le habla.',
 'Know a parent who’d want this?': '¿Conoces a algún padre o madre a quien le interese?',
 'Share your personal link. The more families who join, the better Kite gets for every child.': 'Comparte tu enlace personal. Cuantas más familias se unan, mejor será Kite para todos los niños.',
 'Share with a friend': 'Compártelo con un amigo',

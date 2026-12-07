@@ -112,6 +112,12 @@ Pick **one** Safe Harbor (kidSAFE or PRIVO) after comparing quotes and scope.
 - **AI DEVELOPER Seal:** an add-on at $5,000/year.
 - **Discounts:** offered on years 1–2, plus a quick-signup incentive. Exact terms would be set in a membership agreement.
 - **Decision:** don't commit yet. Compare with PRIVO, then engage about 6 months before launch.
+- **Program overview (received 7 Dec 2026, confidential to kidSAFE, don't share):**
+  - +COPPA CERTIFIED is $9,000–12,500/yr for a standard app and $15,000–20,000/yr for a complex app.
+  - SAFE CERTIFIED is $3,000–5,000/yr.
+  - Every additional product, including the parent app, adds a fee.
+  - Also offered: "Certification Readiness" consulting during the build (price not listed).
+  - To ask for: scoping Kite as standard rather than complex, and the price of Readiness consulting.
 
 **PRIVO:** awaiting reply.
 

@@ -102,6 +102,25 @@
     });
   });
 
+  // Anonymous visit counts: which step people reach, and where they came from.
+  // No cookies; nothing is stored in the browser beyond this browsing session.
+  var land = { ref: document.referrer || '', q: location.search || '' };
+  try {
+    var saved = sessionStorage.getItem('kite_land');
+    if (saved) land = JSON.parse(saved); else sessionStorage.setItem('kite_land', JSON.stringify(land));
+  } catch (e) {}
+  var sent = {};
+  function track(ev) {
+    if (sent[ev]) return;
+    sent[ev] = true;
+    var body = JSON.stringify({ e: ev, ref: land.ref, q: land.q });
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/visit', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+    } catch (e) {}
+  }
+  track('view');
+
   // Waitlist form
   var form = document.getElementById('waitlist-form');
   if (!form) return;
@@ -165,6 +184,14 @@
     copyBtn.addEventListener('click', copy);
   }
 
+  if ('IntersectionObserver' in window) {
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { track('form_seen'); seen.disconnect(); } });
+    }, { threshold: 0.3 });
+    seen.observe(form);
+  }
+  form.addEventListener('focusin', function () { track('form_start'); });
+
   function showError(msg) { err.textContent = msg; err.hidden = false; }
   form.addEventListener('input', function () { err.hidden = true; });
   form.addEventListener('change', function () { err.hidden = true; });
@@ -182,6 +209,8 @@
       devices: data.getAll('devices'),
       website: data.get('website') || '',
       ref: incomingRef,
+      land_ref: land.ref,
+      land_q: land.q,
       lang: LANG
     };
     if (!payload.name) return showError(T.name);

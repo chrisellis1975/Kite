@@ -8,7 +8,7 @@ import io
 import os
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import smtplib
 import sqlite3
 import threading
@@ -110,6 +110,18 @@ def init_db() -> None:
             conn.execute("ALTER TABLE signups ADD COLUMN language TEXT")
         if "referred_by" not in cols:
             conn.execute("ALTER TABLE signups ADD COLUMN referred_by TEXT")
+        if "channel" not in cols:
+            conn.execute("ALTER TABLE signups ADD COLUMN channel TEXT")
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS visits (
+                day TEXT NOT NULL,
+                visitor TEXT NOT NULL,
+                event TEXT NOT NULL,
+                channel TEXT NOT NULL,
+                at TEXT NOT NULL DEFAULT (datetime('now')),
+                PRIMARY KEY (day, visitor, event)
+            )"""
+        )
 
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -197,6 +209,66 @@ def bad(msg: str):
     raise HTTPException(status_code=400, detail=msg)
 
 
+VISIT_EVENTS = {"view", "form_seen", "form_start"}
+_visit_hits: dict[str, deque] = defaultdict(deque)
+
+
+def channel_of(referrer: str, query: str, ua: str) -> str:
+    """Turn where a visit came from into a short label. Nothing else about the visit is kept."""
+    from urllib.parse import parse_qs, urlparse
+    q = parse_qs((query or "").lstrip("?"))
+    if (q.get("r") or [""])[0]:
+        return "Friend's share link"
+    utm = re.sub(r"[^a-z0-9_-]", "", ((q.get("utm_source") or [""])[0]).lower())[:30]
+    if utm:
+        return f"Campaign: {utm}"
+    host = (urlparse(referrer or "").hostname or "").lower()
+    host = host[4:] if host.startswith("www.") else host
+    if "Instagram" in ua or host.endswith("instagram.com"):
+        return "Instagram"
+    if "FBAN" in ua or "FBAV" in ua or host.endswith("facebook.com") or host == "fb.me":
+        return "Facebook"
+    if host.startswith("google.") or ".google." in host:
+        return "Google search"
+    if host and not host.endswith("askkite.app"):
+        return re.sub(r"[^a-z0-9.-]", "", host)[:60]
+    return "Direct or typed in"
+
+
+def visitor_id(request: Request, day: str) -> str:
+    """A code that changes every day, so one visit isn't counted twice. The IP address itself isn't stored."""
+    import hashlib, hmac
+    raw = f"{day}|{client_ip(request)}|{request.headers.get('user-agent', '')}".encode()
+    return hmac.new(REF_SECRET, raw, hashlib.sha256).hexdigest()[:16]
+
+
+@app.post("/api/visit", include_in_schema=False)
+async def record_visit(request: Request):
+    try:
+        body = await request.json()
+    except Exception:
+        return Response(status_code=204)
+    if not isinstance(body, dict) or body.get("e") not in VISIT_EVENTS:
+        return Response(status_code=204)
+    ip = client_ip(request)
+    now = time.time()
+    q = _visit_hits[ip]
+    while q and now - q[0] > RATE_WINDOW:
+        q.popleft()
+    if len(q) >= 120:
+        return Response(status_code=204)
+    q.append(now)
+    ua = request.headers.get("user-agent", "")
+    if re.search(r"bot|crawl|spider|preview|headless", ua, re.I):
+        return Response(status_code=204)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    chan = channel_of(str(body.get("ref") or "")[:500], str(body.get("q") or "")[:500], ua)
+    with closing(db()) as conn, conn:
+        conn.execute("INSERT OR IGNORE INTO visits (day, visitor, event, channel) VALUES (?, ?, ?, ?)",
+                     (day, visitor_id(request, day), body["e"], chan))
+    return Response(status_code=204)
+
+
 @app.post("/api/waitlist")
 async def join_waitlist(request: Request):
     try:
@@ -244,19 +316,21 @@ async def join_waitlist(request: Request):
         raise HTTPException(status_code=429, detail=m["rate"])
 
     source = (request.headers.get("referer") or "")[:300]
+    channel = channel_of(str(body.get("land_ref") or "")[:500], str(body.get("land_q") or "")[:500],
+                         request.headers.get("user-agent", ""))
     ref = str(body.get("ref") or "").strip().lower()
     ref = ref if re.fullmatch(r"[a-z2-7]{8}", ref) and ref != ref_code(email) else None
     with closing(db()) as conn, conn:
         is_new = conn.execute("SELECT 1 FROM signups WHERE email = ?", (email,)).fetchone() is None
         conn.execute(
-            """INSERT INTO signups (email, name, kid_age, worry, phone, language, source, referred_by)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """INSERT INTO signups (email, name, kid_age, worry, phone, language, source, referred_by, channel)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET
                  name=excluded.name, kid_age=excluded.kid_age, worry=excluded.worry,
                  phone=excluded.phone, language=excluded.language,
                  referred_by=COALESCE(signups.referred_by, excluded.referred_by),
                  updated_at=datetime('now')""",
-            (email, name, kid_age, worry, phone, language, source, ref),
+            (email, name, kid_age, worry, phone, language, source, ref, channel),
         )
         total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
         referrer = referrer_names(conn).get(ref) if ref else None
@@ -399,15 +473,16 @@ def export_csv(request: Request):
     require_admin(request)
     with closing(db()) as conn:
         rows = conn.execute(
-            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by FROM signups ORDER BY id"
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by, channel FROM signups ORDER BY id"
         ).fetchall()
         names_by_ref = referrer_names(conn)
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["joined_utc", "name", "email", "children_ages", "worry", "devices", "language", "source", "referred_by"])
+    w.writerow(["joined_utc", "name", "email", "children_ages", "worry", "devices", "language", "source", "referred_by", "came_from"])
     for r in rows:
         vals = [r[k] for k in r.keys()]
-        vals[-1] = names_by_ref.get(r["referred_by"], r["referred_by"] or "")
+        vals[-2] = names_by_ref.get(r["referred_by"], r["referred_by"] or "")
+        vals[-1] = vals[-1] or ""
         w.writerow(vals)
     return Response(
         buf.getvalue(),
@@ -482,10 +557,17 @@ def admin_summary(request: Request):
     groups["devices"] = [{"k": k, "n": n} for k, n in sorted(counts.items(), key=lambda kv: -kv[1]) if n]
     with closing(db()) as conn:
         people = conn.execute(
-            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by FROM signups ORDER BY id DESC"
+            "SELECT created_at, name, email, kid_age, worry, phone, language, source, referred_by, channel FROM signups ORDER BY id DESC"
         ).fetchall()
         names_by_ref = referrer_names(conn)
         week = conn.execute("SELECT COUNT(*) FROM signups WHERE created_at >= datetime('now', '-7 days')").fetchone()[0]
+        visit_rows = conn.execute(
+            "SELECT day, event, channel, COUNT(*) AS n FROM visits WHERE day >= date('now', '-13 days') GROUP BY day, event, channel"
+        ).fetchall()
+        joined_rows = conn.execute(
+            "SELECT date(created_at) AS day, COALESCE(channel, 'Before tracking') AS channel, COUNT(*) AS n FROM signups "
+            "WHERE created_at >= date('now', '-13 days') GROUP BY day, channel"
+        ).fetchall()
     try:
         from zoneinfo import ZoneInfo
         tz, tz_name = ZoneInfo(ADMIN_TZ), "Eastern"
@@ -519,9 +601,54 @@ def admin_summary(request: Request):
   <a href="mailto:{e(p['email'])}">{e(p['email'])}</a>
   <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span><span class=c-worry>{e(p['worry'])}</span>
   <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}
+  {f"<span class=c-via>via {e(p['channel'])}</span>" if p['channel'] else ""}
   {f"<span class=c-ref>Referred by {e(names_by_ref.get(p['referred_by'], 'a parent'))}</span>" if p['referred_by'] else ""}
   {f"<span class=c-star>⭐ Brought {brought[ref_code(p['email'])]} {'family' if brought[ref_code(p['email'])] == 1 else 'families'}</span>" if ref_code(p['email']) in brought else ""}</div></div>"""
         for p in people) or "<p>No sign-ups yet.</p>"
+
+    week_start = (datetime.now(timezone.utc) - timedelta(days=6)).strftime("%Y-%m-%d")
+    funnel = {"view": 0, "form_seen": 0, "form_start": 0, "joined": 0}
+    by_chan: dict[str, dict] = {}
+    by_day: dict[str, dict] = {}
+    for r in visit_rows:
+        by_day.setdefault(r["day"], {"view": 0, "form_start": 0, "joined": 0})
+        if r["event"] in ("view", "form_start"):
+            by_day[r["day"]][r["event"]] += r["n"]
+        if r["day"] >= week_start:
+            funnel[r["event"]] += r["n"]
+            c = by_chan.setdefault(r["channel"], {"view": 0, "form_start": 0, "joined": 0})
+            if r["event"] in c:
+                c[r["event"]] += r["n"]
+    for r in joined_rows:
+        by_day.setdefault(r["day"], {"view": 0, "form_start": 0, "joined": 0})["joined"] += r["n"]
+        if r["day"] >= week_start:
+            funnel["joined"] += r["n"]
+            by_chan.setdefault(r["channel"], {"view": 0, "form_start": 0, "joined": 0})["joined"] += r["n"]
+
+    def pct(a, b):
+        return f"{round(100 * a / b)}%" if b else "–"
+    steps = [("Visited the site", funnel["view"]), ("Scrolled to the form", funnel["form_seen"]),
+             ("Started filling it in", funnel["form_start"]), ("Joined", funnel["joined"])]
+    top_v = max(funnel["view"], 1)
+    funnel_html = "".join(
+        f"<tr><td>{label}<div class=bar><span style='width:{round(100 * n / top_v)}%'></span></div></td>"
+        f"<td>{n}</td><td class=muted>{pct(n, steps[i - 1][1]) if i else ''}</td></tr>"
+        for i, (label, n) in enumerate(steps))
+    chan_html = "".join(
+        f"<tr><td>{e(k)}</td><td>{v['view']}</td><td>{v['form_start']}</td><td>{v['joined']}</td></tr>"
+        for k, v in sorted(by_chan.items(), key=lambda kv: (-kv[1]["view"], -kv[1]["joined"]))
+    ) or "<tr><td colspan=4>No visits yet</td></tr>"
+    day_html = "".join(
+        f"<tr><td>{datetime.strptime(d, '%Y-%m-%d').strftime('%a %-d %b')}</td><td>{v['view']}</td><td>{v['form_start']}</td><td>{v['joined']}</td></tr>"
+        for d, v in sorted(by_day.items(), reverse=True)
+    ) or "<tr><td colspan=4>No visits yet</td></tr>"
+    website_html = f"""<h2>Website, last 7 days</h2>
+<table class=agg>{funnel_html}</table>
+<p class=note>Visits are counted once per person per day, from the moment the page loads. Percentages compare each step with the one before.</p>
+<h2>Where visitors came from (last 7 days)</h2>
+<table class=grid><tr><th>Source</th><th>Visits</th><th>Started form</th><th>Joined</th></tr>{chan_html}</table>
+<h2>Day by day (last 14 days, UTC)</h2>
+<table class=grid><tr><th>Day</th><th>Visits</th><th>Started form</th><th>Joined</th></tr>{day_html}</table>"""
 
     html = f"""<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content=noindex>
 <title>Kite waitlist</title>
@@ -534,15 +661,18 @@ h1{{color:#1F6FE5;margin:0 0 6px}}h2{{margin:28px 0 10px;font-size:20px}}a{{colo
 .person .top{{display:flex;justify-content:space-between;gap:10px;align-items:baseline}}.person .top span{{font-size:13px;color:#5B6B82}}
 .person a{{font-size:14px;word-break:break-all}}
 .chips{{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}.chips span{{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:#EEF3FB}}
-.chips .c-age{{background:#EAF2FF;color:#1F6FE5}}.chips .c-ref{{background:#E3F7EE;color:#0E7A55}}.chips .c-star{{background:#FFF6D6;color:#8A5A00}}.chips .c-worry{{background:#FFF1EC;color:#C2410C}}
+.chips .c-via{{background:#F1EAFE;color:#5B2DB5}}.chips .c-age{{background:#EAF2FF;color:#1F6FE5}}.chips .c-ref{{background:#E3F7EE;color:#0E7A55}}.chips .c-star{{background:#FFF6D6;color:#8A5A00}}.chips .c-worry{{background:#FFF1EC;color:#C2410C}}
 table{{border-collapse:collapse;width:100%;background:#fff;border-radius:16px;overflow:hidden}}td{{padding:10px 12px;border-bottom:1px solid #E3E8F0;vertical-align:top}}
-.agg td:last-child{{text-align:right;font-weight:700;width:40px}}
+.agg td:nth-child(2){{text-align:right;font-weight:700;width:48px}}.agg td.muted{{text-align:right;width:48px;color:#5B6B82;font-size:13px}}
+.grid th{{text-align:left;font-size:12px;color:#5B6B82;padding:10px 12px;border-bottom:1px solid #E3E8F0}}.grid td:not(:first-child),.grid th:not(:first-child){{text-align:right;width:70px}}
+.note{{font-size:13px;color:#5B6B82;margin:8px 2px 0}}
 .bar{{height:6px;border-radius:3px;background:#EEF3FB;margin-top:6px}}.bar span{{display:block;height:100%;border-radius:3px;background:#1F6FE5}}
 @media(max-width:520px){{.stats{{grid-template-columns:repeat(2,1fr)}}}}</style>
 <h1>Kite waitlist</h1>
 <p><a href="/admin/signups.csv">Download CSV</a> · <a href="/admin/test-email">Send a test alert email</a></p>
 <div class=stats><div class=stat><b>{total}</b><span>families</span></div><div class=stat><b>{kids_total}</b><span>children</span></div>
 <div class=stat><b>{week}</b><span>this week</span></div><div class=stat><b>{referred_total}</b><span>referred by a friend</span></div></div>
+{website_html}
 <h2>Everyone who’s joined <span style="font-weight:400;font-size:14px;color:#5B6B82">(newest first, {tz_name} time)</span></h2>
 {cards}
 {table("Biggest worry", groups["worry"])}{table("Children’s ages", groups["kid_age"])}{table("Devices (families can pick more than one)", groups["devices"])}{table("Preferred language", groups["language"])}

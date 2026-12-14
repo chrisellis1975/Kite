@@ -91,7 +91,7 @@ def test_spanish_errors_and_language_saved(tmp_path):
     assert r.status_code == 400 and r.json()["detail"] == "Escribe tu nombre."
     assert c.post("/api/waitlist", json={**GOOD, "lang": "es", "language": "Spanish"}).status_code == 200
     csv = c.get("/admin/signups.csv?token=secret-token").text
-    assert csv.splitlines()[0].endswith("language,source,referred_by") and ",Spanish," in csv
+    assert csv.splitlines()[0].endswith("language,source,referred_by,came_from") and ",Spanish," in csv
     assert "<td>Spanish<div class=bar>" in c.get("/admin?token=secret-token").text
 
 def test_spanish_page_is_up_to_date():
@@ -186,4 +186,32 @@ def test_referrals(tmp_path):
     assert "Referred by Sarah" in page and "Brought 1 family" in page
     assert "<b>1</b><span>referred by a friend</span>" in page
     csv_text = c.get("/admin/signups.csv?token=secret-token").text
-    assert csv_text.strip().splitlines()[2].endswith(",Sarah")
+    assert csv_text.strip().splitlines()[2].endswith(",Sarah,Direct or typed in")
+
+
+def test_visit_tracking_and_admin_funnel(tmp_path):
+    client, _ = make_client(tmp_path)
+    admin_headers = {"x-admin-token": "secret-token"}
+    ig = {"user-agent": "Mozilla/5.0 (iPhone) Instagram 300.0"}
+    for ev in ("view", "view", "form_seen", "form_start"):
+        r = client.post("/api/visit", json={"e": ev, "ref": "", "q": ""}, headers=ig)
+        assert r.status_code == 204
+    client.post("/api/visit", json={"e": "bogus"})
+    client.post("/api/visit", json={"e": "view"}, headers={"user-agent": "Googlebot"})
+    r = client.post("/api/waitlist", json={**GOOD, "land_ref": "", "land_q": "?utm_source=ig_boost"})
+    assert r.status_code == 200
+    page = client.get("/admin?token=secret-token").text
+    assert "Website, last 7 days" in page
+    assert "Instagram" in page and "Campaign: ig_boost" in page
+    csv_text = client.get("/admin/signups.csv?token=secret-token").text
+    assert "came_from" in csv_text.splitlines()[0] and "Campaign: ig_boost" in csv_text
+
+
+def test_channel_labels(tmp_path):
+    _, m = make_client(tmp_path)
+    channel_of = m.channel_of
+    assert channel_of("", "?r=abcdefgh", "") == "Friend's share link"
+    assert channel_of("https://l.instagram.com/", "", "Safari") == "Instagram"
+    assert channel_of("", "", "FBAN/FBIOS") == "Facebook"
+    assert channel_of("https://www.google.com/", "", "") == "Google search"
+    assert channel_of("https://askkite.app/es", "", "") == "Direct or typed in"

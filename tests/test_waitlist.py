@@ -225,3 +225,11 @@ def test_encoded_anchor_redirects_to_waitlist(tmp_path):
     assert r.headers["location"] == "/?utm_source=ig_boost&go=waitlist#waitlist"
     r = client.get("/no-such-page", headers={"accept": "text/html"})
     assert r.status_code == 404 and "join the founding families" in r.text
+
+
+def test_join_short_link(tmp_path):
+    client, _ = make_client(tmp_path)
+    r = client.get("/join", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/?utm_source=join&go=waitlist#waitlist"
+    r = client.get("/join?utm_source=ig_boost", follow_redirects=False)
+    assert r.headers["location"] == "/?utm_source=ig_boost&go=waitlist#waitlist"

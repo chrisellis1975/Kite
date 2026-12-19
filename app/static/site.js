@@ -121,6 +121,17 @@
   }
   track('view');
 
+  // ?go=waitlist scrolls to that section, for in-app browsers that drop the #anchor
+  try {
+    var go = new URLSearchParams(location.search).get('go');
+    var target = go && /^[a-z0-9_-]+$/.test(go) && document.getElementById(go);
+    if (target) {
+      var jump = function () { target.scrollIntoView({ block: 'start' }); };
+      if (document.readyState === 'complete') setTimeout(jump, 50);
+      else window.addEventListener('load', function () { setTimeout(jump, 50); });
+    }
+  } catch (e) {}
+
   // Waitlist form
   var form = document.getElementById('waitlist-form');
   if (!form) return;

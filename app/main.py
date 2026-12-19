@@ -147,7 +147,8 @@ async def rescue_encoded_anchor(request: Request, call_next):
         section = re.sub(r"[^a-z0-9_-]", "", path.split("#", 1)[-1].lower().replace("%23", "")) or "waitlist"
         base = "/es" if path.startswith("/es") else "/"
         query = request.scope.get("query_string", b"").decode("latin-1", "replace") or "utm_source=ig_ad"
-        return Response(status_code=302, headers={"Location": f"{base}?{query}#{section}"})
+        # Some in-app browsers drop the #section on a redirect, so the page also scrolls on ?go=
+        return Response(status_code=302, headers={"Location": f"{base}?{query}&go={section}#{section}"})
     response = await call_next(request)
     if response.status_code == 404 and request.method == "GET" and "text/html" in request.headers.get("accept", ""):
         return HTMLResponse(

@@ -138,6 +138,28 @@ async def security_headers(request: Request, call_next):
     return response
 
 
+@app.middleware("http")
+async def rescue_encoded_anchor(request: Request, call_next):
+    """Social apps sometimes turn 'askkite.app/#waitlist' into 'askkite.app/%23waitlist'.
+    Send those visitors to the real section instead of a 'Not Found' page."""
+    path = request.scope.get("path", "")  # already decoded: "/%23waitlist" arrives as "/#waitlist"
+    if path.startswith("/#") or path.startswith("/es#") or path.lower().startswith(("/%23", "/es%23")):
+        section = re.sub(r"[^a-z0-9_-]", "", path.split("#", 1)[-1].lower().replace("%23", "")) or "waitlist"
+        base = "/es" if path.startswith("/es") else "/"
+        query = request.scope.get("query_string", b"").decode("latin-1", "replace") or "utm_source=ig_ad"
+        return Response(status_code=302, headers={"Location": f"{base}?{query}#{section}"})
+    response = await call_next(request)
+    if response.status_code == 404 and request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(
+            '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>Kite</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:80px 24px;color:#14213D">'
+            '<h1 style="font-size:28px">This page doesn’t exist</h1>'
+            '<p style="font-size:18px"><a href="/#waitlist" style="color:#1F6FE5">Go to Kite and join the founding families</a></p></body>',
+            status_code=404,
+        )
+    return response
+
+
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(STATIC / "index.html")

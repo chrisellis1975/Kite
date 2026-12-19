@@ -215,3 +215,13 @@ def test_channel_labels(tmp_path):
     assert channel_of("", "", "FBAN/FBIOS") == "Facebook"
     assert channel_of("https://www.google.com/", "", "") == "Google search"
     assert channel_of("https://askkite.app/es", "", "") == "Direct or typed in"
+
+
+def test_encoded_anchor_redirects_to_waitlist(tmp_path):
+    client, _ = make_client(tmp_path)
+    r = client.get("/%23waitlist", follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/?utm_source=ig_ad#waitlist"
+    r = client.get("/%23waitlist?utm_source=ig_boost", follow_redirects=False)
+    assert r.headers["location"] == "/?utm_source=ig_boost#waitlist"
+    r = client.get("/no-such-page", headers={"accept": "text/html"})
+    assert r.status_code == 404 and "join the founding families" in r.text

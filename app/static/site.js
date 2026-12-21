@@ -13,6 +13,7 @@
       language: 'Please choose your preferred language.',
       devices: 'Please choose at least one device.',
       joining: 'Joining…',
+      sending: 'Sending…',
       join: 'Join the founding families',
       error: 'Something went wrong. Please try again.'
     },
@@ -28,6 +29,7 @@
       language: 'Elige tu idioma preferido.',
       devices: 'Elige al menos un dispositivo.',
       joining: 'Enviando…',
+      sending: 'Enviando…',
       join: 'Únete a las familias fundadoras',
       error: 'Algo salió mal. Inténtalo de nuevo.'
     }
@@ -204,6 +206,27 @@
   form.addEventListener('focusin', function () { track('form_start'); });
 
   function showError(msg) { err.textContent = msg; err.hidden = false; }
+
+  // Optional questions after joining: worry, language, devices
+  function setupMore(token) {
+    var more = document.getElementById('more-form');
+    if (!more) return;
+    if (!token) { more.hidden = true; return; }
+    more.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = new FormData(more), b = document.getElementById('more-btn');
+      b.disabled = true; b.textContent = T.sending;
+      fetch('/api/waitlist/more', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: token, worry: d.get('worry') || '', language: d.get('language') || '',
+                               devices: d.getAll('devices'), lang: LANG })
+      }).then(function () {
+        more.hidden = true;
+        document.getElementById('more-done').hidden = false;
+      }).catch(function () { b.disabled = false; b.textContent = T.error; });
+    });
+  }
   form.addEventListener('input', function () { err.hidden = true; });
   form.addEventListener('change', function () { err.hidden = true; });
 
@@ -215,9 +238,6 @@
       name: (data.get('name') || '').trim(),
       email: (data.get('email') || '').trim(),
       kid_ages: data.getAll('kid_age').filter(function (a) { return a; }),
-      worry: data.get('worry') || '',
-      language: data.get('language') || '',
-      devices: data.getAll('devices'),
       website: data.get('website') || '',
       ref: incomingRef,
       land_ref: land.ref,
@@ -227,9 +247,6 @@
     if (!payload.name) return showError(T.name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError(T.email);
     if (!payload.kid_ages.length || payload.kid_ages.length !== data.getAll('kid_age').length) return showError(T.age);
-    if (!payload.worry) return showError(T.worry);
-    if (!payload.language) return showError(T.language);
-    if (!payload.devices.length) return showError(T.devices);
 
     btn.disabled = true;
     btn.textContent = T.joining;
@@ -246,6 +263,7 @@
       form.hidden = true;
       joined.hidden = false;
       setupShare(body && body.ref);
+      setupMore(body && body.more);
     }).catch(function (e2) {
       showError(typeof e2.message === 'string' ? e2.message : T.error);
       btn.disabled = false;

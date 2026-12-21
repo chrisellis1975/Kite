@@ -337,11 +337,12 @@ async def join_waitlist(request: Request):
     if not 1 <= len(ages) <= MAX_CHILDREN or any(a not in AGES for a in ages):
         bad(m["age"])
     kid_age = ", ".join(ages)
-    if worry not in WORRIES:
+    # Worry, language and devices are optional (asked after joining); check them only if given.
+    if worry and worry not in WORRIES:
         bad(m["worry"])
-    if language not in LANGUAGES:
+    if language and language not in LANGUAGES:
         bad(m["language"])
-    if not devices or len(devices) != len({str(x) for x in picked}):
+    if len(devices) != len({str(x) for x in picked}):
         bad(m["devices"])
     phone = ", ".join(devices)
 
@@ -359,8 +360,10 @@ async def join_waitlist(request: Request):
             """INSERT INTO signups (email, name, kid_age, worry, phone, language, source, referred_by, channel)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET
-                 name=excluded.name, kid_age=excluded.kid_age, worry=excluded.worry,
-                 phone=excluded.phone, language=excluded.language,
+                 name=excluded.name, kid_age=excluded.kid_age,
+                 worry=COALESCE(NULLIF(excluded.worry, ''), signups.worry),
+                 phone=COALESCE(NULLIF(excluded.phone, ''), signups.phone),
+                 language=COALESCE(NULLIF(excluded.language, ''), signups.language),
                  referred_by=COALESCE(signups.referred_by, excluded.referred_by),
                  updated_at=datetime('now')""",
             (email, name, kid_age, worry, phone, language, source, ref, channel),
@@ -370,7 +373,43 @@ async def join_waitlist(request: Request):
     notify_signup({"name": name, "email": email, "kid_age": kid_age, "worry": worry,
                    "devices": phone, "language": language, "referrer": referrer or "",
                    "lang": "Spanish" if body.get("lang") == "es" else "English"}, is_new, total)
-    return {"ok": True, "ref": ref_code(email)}
+    return {"ok": True, "ref": ref_code(email), "more": more_token(email)}
+
+
+@app.post("/api/waitlist/more")
+async def waitlist_more(request: Request):
+    """Optional answers given on the thank-you screen. The token proves it's the same parent."""
+    try:
+        body = await request.json()
+    except Exception:
+        bad(MSG["en"]["generic"])
+    if not isinstance(body, dict):
+        bad(MSG["en"]["generic"])
+    token = str(body.get("token") or "")
+    if not re.fullmatch(r"[0-9a-f]{24}", token) or rate_limited(client_ip(request)):
+        return {"ok": True}
+    worry = str(body.get("worry", ""))
+    language = str(body.get("language", ""))
+    picked = body.get("devices") if isinstance(body.get("devices"), list) else []
+    worry = worry if worry in WORRIES else ""
+    language = language if language in LANGUAGES else ""
+    phone = ", ".join(d for d in DEVICES if d in {str(x) for x in picked})
+    import hmac as _hmac
+    with closing(db()) as conn, conn:
+        for r in conn.execute("SELECT email FROM signups").fetchall():
+            if _hmac.compare_digest(more_token(r["email"]), token):
+                conn.execute(
+                    """UPDATE signups SET worry = COALESCE(NULLIF(?, ''), worry),
+                         phone = COALESCE(NULLIF(?, ''), phone),
+                         language = COALESCE(NULLIF(?, ''), language), updated_at = datetime('now')
+                       WHERE email = ?""", (worry, phone, language, r["email"]))
+                break
+    return {"ok": True}
+
+
+def more_token(email: str) -> str:
+    import hashlib, hmac
+    return hmac.new(REF_SECRET, b"more:" + email.lower().encode(), hashlib.sha256).hexdigest()[:24]
 
 
 REF_SECRET = (os.environ.get("KITE_REF_SECRET") or os.environ.get("KITE_ADMIN_TOKEN") or "kite").encode()
@@ -405,9 +444,9 @@ def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
         + f"Name: {who}\n"
         f"Email: {_one_line(row['email'])}\n"
         f"Children's ages: {row['kid_age']}\n"
-        f"Biggest worry: {row['worry']}\n"
-        f"Devices: {row['devices']}\n"
-        f"Language: {row['language']}\n"
+        f"Biggest worry: {row['worry'] or 'not answered yet'}\n"
+        f"Devices: {row['devices'] or 'not answered yet'}\n"
+        f"Language: {row['language'] or 'not answered yet'}\n"
         f"Page: {row['lang']}\n"
         + (f"Referred by: {_one_line(row['referrer'])}\n" if row.get("referrer") else "")
         + "\n"
@@ -567,7 +606,7 @@ def admin_summary(request: Request):
         total = conn.execute("SELECT COUNT(*) FROM signups").fetchone()[0]
         groups = {
             col: conn.execute(
-                f"SELECT {col} AS k, COUNT(*) AS n FROM signups GROUP BY {col} ORDER BY n DESC"
+                f"SELECT {col} AS k, COUNT(*) AS n FROM signups WHERE COALESCE({col}, '') != '' GROUP BY {col} ORDER BY n DESC"
             ).fetchall()
             for col in ("worry", "language")
         }
@@ -632,7 +671,7 @@ def admin_summary(request: Request):
     cards = "".join(f"""<div class=person>
   <div class=top><b>{e(p['name'])}</b><span>{e(when(p['created_at']))}</span></div>
   <a href="mailto:{e(p['email'])}">{e(p['email'])}</a>
-  <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span><span class=c-worry>{e(p['worry'])}</span>
+  <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span>{f"<span class=c-worry>{e(p['worry'])}</span>" if p['worry'] else ""}
   <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}
   {f"<span class=c-via>via {e(p['channel'])}</span>" if p['channel'] else ""}
   {f"<span class=c-ref>Referred by {e(names_by_ref.get(p['referred_by'], 'a parent'))}</span>" if p['referred_by'] else ""}

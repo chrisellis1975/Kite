@@ -668,6 +668,23 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
       <p style="font-size: 16px; line-height: 1.5; color: #FFFFFF; font-weight: 800; max-width: 560px">Qué pasa después: estarás entre los primeros en probar Kite y te pediremos tu opinión por el camino.</p>
       <div id="joined" hidden style="padding: 24px 26px; border-radius: 20px; background: #FFFFFF; color: #14213D; display: flex; flex-direction: column; gap: 14px; align-items: center" role="status">
         <p style="font-size: 17px; font-weight: 800">Gracias por ayudar a dar forma a Kite. Te escribiremos pronto.</p>
+        <form id="more-form" class="form-grid" novalidate style="width: 100%; max-width: 520px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; text-align: left">
+          <p style="grid-column: 1 / -1; font-size: 15px; line-height: 1.5; color: #3D4B63; text-align: center">Tres preguntas rápidas, todas opcionales. Nos ayudan a crear Kite para tu familia.</p>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry"><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Idioma preferido<select class="fld" name="language"><option value="">Elige una opción</option><option value="English">Inglés</option><option value="Spanish">Español</option><option value="Both">Ambos</option></select></label>
+        
+        <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
+          <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Sus dispositivos <span style="font-weight: 600; color: #5B6B82">(marca todos los que correspondan)</span></legend>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <label class="pill"><input type="checkbox" name="devices" value="iPhone"><span>iPhone</span></label>
+            <label class="pill"><input type="checkbox" name="devices" value="iPad"><span>iPad</span></label>
+            <label class="pill"><input type="checkbox" name="devices" value="Android"><span>Android</span></label>
+            <label class="pill"><input type="checkbox" name="devices" value="None yet"><span>Ninguno aún</span></label>
+          </div>
+        </fieldset>
+          <button id="more-btn" type="submit" class="share-btn" style="grid-column: 1 / -1">Enviar mis respuestas</button>
+        </form>
+        <p id="more-done" hidden style="font-size: 15px; font-weight: 800; color: #0E7A55">Gracias, nos ayuda mucho.</p>
         <div style="width: 100%; height: 1px; background: #E3E8F0"></div>
         <p style="font-family: Outfit, sans-serif; font-size: 22px; font-weight: 600">¿Conoces a algún padre o madre a quien le interese?</p>
         <p style="font-size: 15px; line-height: 1.5; color: #3D4B63; max-width: 420px">Comparte tu enlace personal. Cuantas más familias se unan, mejor será Kite para todos los niños.</p>
@@ -681,18 +698,6 @@ body.menu-open #menu-float{opacity:0;pointer-events:none}
         
         <div class="kids" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D"><span id="kids-label">Edades de tus hijos <span style="font-weight: 600; color: #5B6B82">(añade a cada hijo)</span></span><div id="kid-list" class="kid-list"><div class="kid-row"><select class="fld" name="kid_age" aria-labelledby="kids-label" required><option value="">Elige la edad</option><option value="Under 10">Menos de 10</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="Over 15">Más de 15</option></select></div></div><button type="button" id="add-kid" class="add-kid">+ Añadir otro hijo</button></div>
         
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Tu mayor preocupación<select class="fld" name="worry" required><option value="">Elige una opción</option><option value="Strangers contacting them">Que le contacten desconocidos</option><option value="AI chatbots">Los chatbots de IA</option><option value="Bullying or mean messages">Acoso o mensajes crueles</option><option value="Oversharing personal info">Que comparta demasiada información personal</option><option value="Something else">Otra cosa</option></select></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 800; color: #14213D">Idioma preferido<select class="fld" name="language" required><option value="">Elige una opción</option><option value="English">Inglés</option><option value="Spanish">Español</option><option value="Both">Ambos</option></select></label>
-        
-        <fieldset style="grid-column: 1 / -1; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left">
-          <legend style="font-size: 14px; font-weight: 800; padding: 0; margin-bottom: 6px">Sus dispositivos <span style="font-weight: 600; color: #5B6B82">(marca todos los que correspondan)</span></legend>
-          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-            <label class="pill"><input type="checkbox" name="devices" value="iPhone"><span>iPhone</span></label>
-            <label class="pill"><input type="checkbox" name="devices" value="iPad"><span>iPad</span></label>
-            <label class="pill"><input type="checkbox" name="devices" value="Android"><span>Android</span></label>
-            <label class="pill"><input type="checkbox" name="devices" value="None yet"><span>Ninguno aún</span></label>
-          </div>
-        </fieldset>
         <div aria-hidden="true" style="position: absolute; left: -9999px"><label>Deja esto vacío<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <p id="form-error" role="alert" style="grid-column: 1 / -1; margin: 0; color: #C2410C; font-size: 14px; font-weight: 700; text-align: left" hidden></p>
         <button id="join-btn" type="submit" style="grid-column: 1 / -1; height: 56px; border-radius: 28px; border: none; background: #FFC93C; color: #14213D; font-size: 17px; font-weight: 800; cursor: pointer">Únete a las familias fundadoras</button>

@@ -28,7 +28,7 @@ def test_signup_saved_and_deduped(tmp_path):
 
 def test_validation(tmp_path):
     c, _ = make_client(tmp_path)
-    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"devices": ["Nokia"]}, {"devices": []}, {"devices": "iPhone"}, {"language": "French"}, {"language": ""}]:
+    for bad in [{"email": "nope"}, {"name": ""}, {"kid_age": "99"}, {"worry": "x"}, {"devices": ["Nokia"]}, {"language": "French"}]:
         r = c.post("/api/waitlist", json={**GOOD, **bad})
         assert r.status_code == 400 and isinstance(r.json()["detail"], str)
 
@@ -233,3 +233,19 @@ def test_join_short_link(tmp_path):
     assert r.status_code == 302 and r.headers["location"] == "/?utm_source=join&go=waitlist#waitlist"
     r = client.get("/join?utm_source=ig_boost", follow_redirects=False)
     assert r.headers["location"] == "/?utm_source=ig_boost&go=waitlist#waitlist"
+
+
+def test_short_form_then_optional_answers(tmp_path):
+    c, _ = make_client(tmp_path)
+    r = c.post("/api/waitlist", json={"name": "Ana", "email": "ana@example.com", "kid_ages": ["12"]})
+    assert r.status_code == 200
+    token = r.json()["more"]
+    assert c.post("/api/waitlist/more", json={"token": "0" * 24, "worry": "AI chatbots"}).status_code == 200
+    r = c.post("/api/waitlist/more", json={"token": token, "worry": "AI chatbots", "language": "Spanish", "devices": ["iPhone", "iPad"]})
+    assert r.status_code == 200
+    row = c.get("/admin/signups.csv?token=secret-token").text.splitlines()[1]
+    assert "AI chatbots" in row and "iPhone, iPad" in row and "Spanish" in row
+    # signing up again without the optional answers keeps them
+    c.post("/api/waitlist", json={"name": "Ana", "email": "ana@example.com", "kid_ages": ["12", "14"]})
+    row = c.get("/admin/signups.csv?token=secret-token").text.splitlines()[1]
+    assert "AI chatbots" in row and "12, 14" in row

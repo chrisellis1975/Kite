@@ -1,4 +1,7 @@
 TEXT = {
+'Three quick questions, all optional. They help us build Kite for your family.': 'Tres preguntas rápidas, todas opcionales. Nos ayudan a crear Kite para tu familia.',
+'Send my answers': 'Enviar mis respuestas',
+'Thank you, that really helps.': 'Gracias, nos ayuda mucho.',
 'Serious alerts reach you right away, with tips on how to talk about it. A weekly digest celebrates what went well, flags anything worth talking about, and gives you a conversation starter.': 'Las alertas graves te llegan al momento, con consejos para hablar del tema. Un resumen semanal celebra lo que fue bien, señala lo que conviene hablar y te da una idea para iniciar la conversación.',
 'I need to talk': 'Necesito hablar',
 'Reach you quietly': 'Avisarte con discreción',

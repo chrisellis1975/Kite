@@ -1,4 +1,6 @@
 TEXT = {
+'Free to join.': 'Unirse es gratis.',
+'Nothing to pay now.': 'No tienes que pagar nada ahora.',
 'Three quick questions, all optional. They help us build Kite for your family.': 'Tres preguntas rápidas, todas opcionales. Nos ayudan a crear Kite para tu familia.',
 'Send my answers': 'Enviar mis respuestas',
 'Thank you, that really helps.': 'Gracias, nos ayuda mucho.',

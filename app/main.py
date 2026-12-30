@@ -168,12 +168,13 @@ def index():
 
 @app.get("/join", include_in_schema=False)
 def join(request: Request):
-    """Short link for bios and ads: lands on the sign-up section. Keeps any utm_source given, else labels it 'join'."""
+    """Short link for bios and ads: lands at the top of the page, so cold visitors see what Kite is
+    before the form. Keeps any utm_source given, else labels it 'join'."""
     from urllib.parse import urlencode
     params = dict(request.query_params)
     params.setdefault("utm_source", "join")
-    params["go"] = "waitlist"
-    return Response(status_code=302, headers={"Location": f"/?{urlencode(params)}#waitlist"})
+    params.pop("go", None)
+    return Response(status_code=302, headers={"Location": f"/?{urlencode(params)}"})
 
 
 @app.get("/es", include_in_schema=False)

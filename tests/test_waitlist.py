@@ -230,9 +230,9 @@ def test_encoded_anchor_redirects_to_waitlist(tmp_path):
 def test_join_short_link(tmp_path):
     client, _ = make_client(tmp_path)
     r = client.get("/join", follow_redirects=False)
-    assert r.status_code == 302 and r.headers["location"] == "/?utm_source=join&go=waitlist#waitlist"
+    assert r.status_code == 302 and r.headers["location"] == "/?utm_source=join"
     r = client.get("/join?utm_source=ig_boost", follow_redirects=False)
-    assert r.headers["location"] == "/?utm_source=ig_boost&go=waitlist#waitlist"
+    assert r.headers["location"] == "/?utm_source=ig_boost"
 
 
 def test_short_form_then_optional_answers(tmp_path):

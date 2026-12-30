@@ -219,7 +219,7 @@
       fetch('/api/waitlist/more', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: token, worry: d.get('worry') || '', language: d.get('language') || '',
+        body: JSON.stringify({ token: token, kid_ages: d.getAll('kid_age').filter(function (a) { return a; }), worry: d.get('worry') || '', language: d.get('language') || '',
                                devices: d.getAll('devices'), lang: LANG })
       }).then(function () {
         more.hidden = true;
@@ -237,7 +237,6 @@
     var payload = {
       name: (data.get('name') || '').trim(),
       email: (data.get('email') || '').trim(),
-      kid_ages: data.getAll('kid_age').filter(function (a) { return a; }),
       website: data.get('website') || '',
       ref: incomingRef,
       land_ref: land.ref,
@@ -246,7 +245,6 @@
     };
     if (!payload.name) return showError(T.name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return showError(T.email);
-    if (!payload.kid_ages.length || payload.kid_ages.length !== data.getAll('kid_age').length) return showError(T.age);
 
     btn.disabled = true;
     btn.textContent = T.joining;

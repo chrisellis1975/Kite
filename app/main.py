@@ -321,7 +321,7 @@ async def join_waitlist(request: Request):
     raw_ages = body.get("kid_ages")
     if raw_ages is None:                              # older single-child form
         raw_ages = [body.get("kid_age", "")]
-    ages = [str(a) for a in raw_ages] if isinstance(raw_ages, list) else []
+    ages = [str(a) for a in raw_ages if str(a)] if isinstance(raw_ages, list) else []
     worry = str(body.get("worry", ""))
     language = str(body.get("language", ""))
     raw = body.get("devices")
@@ -334,7 +334,8 @@ async def join_waitlist(request: Request):
         bad(m["name"])
     if not EMAIL_RE.match(email):
         bad(m["email"])
-    if not 1 <= len(ages) <= MAX_CHILDREN or any(a not in AGES for a in ages):
+    # Children's ages are optional now (asked after joining); check them only if given.
+    if len(ages) > MAX_CHILDREN or any(a not in AGES for a in ages):
         bad(m["age"])
     kid_age = ", ".join(ages)
     # Worry, language and devices are optional (asked after joining); check them only if given.
@@ -360,7 +361,7 @@ async def join_waitlist(request: Request):
             """INSERT INTO signups (email, name, kid_age, worry, phone, language, source, referred_by, channel)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(email) DO UPDATE SET
-                 name=excluded.name, kid_age=excluded.kid_age,
+                 name=excluded.name, kid_age=COALESCE(NULLIF(excluded.kid_age, ''), signups.kid_age),
                  worry=COALESCE(NULLIF(excluded.worry, ''), signups.worry),
                  phone=COALESCE(NULLIF(excluded.phone, ''), signups.phone),
                  language=COALESCE(NULLIF(excluded.language, ''), signups.language),
@@ -394,15 +395,19 @@ async def waitlist_more(request: Request):
     worry = worry if worry in WORRIES else ""
     language = language if language in LANGUAGES else ""
     phone = ", ".join(d for d in DEVICES if d in {str(x) for x in picked})
+    raw_ages = body.get("kid_ages") if isinstance(body.get("kid_ages"), list) else []
+    ages = [str(a) for a in raw_ages if str(a) in AGES][:MAX_CHILDREN]
+    kid_age = ", ".join(ages)
     import hmac as _hmac
     with closing(db()) as conn, conn:
         for r in conn.execute("SELECT email FROM signups").fetchall():
             if _hmac.compare_digest(more_token(r["email"]), token):
                 conn.execute(
-                    """UPDATE signups SET worry = COALESCE(NULLIF(?, ''), worry),
+                    """UPDATE signups SET kid_age = COALESCE(NULLIF(?, ''), kid_age),
+                         worry = COALESCE(NULLIF(?, ''), worry),
                          phone = COALESCE(NULLIF(?, ''), phone),
                          language = COALESCE(NULLIF(?, ''), language), updated_at = datetime('now')
-                       WHERE email = ?""", (worry, phone, language, r["email"]))
+                       WHERE email = ?""", (kid_age, worry, phone, language, r["email"]))
                 break
     return {"ok": True}
 
@@ -443,7 +448,7 @@ def signup_alert(row: dict, is_new: bool, total: int) -> EmailMessage:
          else "A parent updated their sign-up.\n\n")
         + f"Name: {who}\n"
         f"Email: {_one_line(row['email'])}\n"
-        f"Children's ages: {row['kid_age']}\n"
+        f"Children's ages: {row['kid_age'] or 'not answered yet'}\n"
         f"Biggest worry: {row['worry'] or 'not answered yet'}\n"
         f"Devices: {row['devices'] or 'not answered yet'}\n"
         f"Language: {row['language'] or 'not answered yet'}\n"
@@ -671,7 +676,7 @@ def admin_summary(request: Request):
     cards = "".join(f"""<div class=person>
   <div class=top><b>{e(p['name'])}</b><span>{e(when(p['created_at']))}</span></div>
   <a href="mailto:{e(p['email'])}">{e(p['email'])}</a>
-  <div class=chips><span class=c-age>Ages: {e(p['kid_age'])}</span>{f"<span class=c-worry>{e(p['worry'])}</span>" if p['worry'] else ""}
+  <div class=chips>{f"<span class=c-age>Ages: {e(p['kid_age'])}</span>" if p['kid_age'] else ""}{f"<span class=c-worry>{e(p['worry'])}</span>" if p['worry'] else ""}
   <span>{e(p['phone'] or '')}</span>{f"<span>{e(p['language'])}</span>" if p['language'] else ""}
   {f"<span class=c-via>via {e(p['channel'])}</span>" if p['channel'] else ""}
   {f"<span class=c-ref>Referred by {e(names_by_ref.get(p['referred_by'], 'a parent'))}</span>" if p['referred_by'] else ""}

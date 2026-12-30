@@ -2,7 +2,7 @@ TEXT = {
 'Kite is being built with parents, not just for them. We’re looking for 500 founding families to try it first, tell us what matters to your family, and help set the standard for how AI looks after children.': 'Kite se está creando con las familias, no solo para ellas. Buscamos 500 familias fundadoras que lo prueben primero, nos cuenten qué es importante para su familia y ayuden a marcar cómo la IA debe cuidar de los niños.',
 'Free to join.': 'Unirse es gratis.',
 'Nothing to pay now.': 'No tienes que pagar nada ahora.',
-'Three quick questions, all optional. They help us build Kite for your family.': 'Tres preguntas rápidas, todas opcionales. Nos ayudan a crear Kite para tu familia.',
+'Four quick questions, all optional. They help us build Kite for your family.': 'Cuatro preguntas rápidas, todas opcionales. Nos ayudan a crear Kite para tu familia.',
 'Send my answers': 'Enviar mis respuestas',
 'Thank you, that really helps.': 'Gracias, nos ayuda mucho.',
 'Serious alerts reach you right away, with tips on how to talk about it. A weekly digest celebrates what went well, flags anything worth talking about, and gives you a conversation starter.': 'Las alertas graves te llegan al momento, con consejos para hablar del tema. Un resumen semanal celebra lo que fue bien, señala lo que conviene hablar y te da una idea para iniciar la conversación.',

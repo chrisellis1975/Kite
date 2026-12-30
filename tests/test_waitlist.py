@@ -120,7 +120,7 @@ def test_signup_alert(tmp_path, monkeypatch):
 def test_multiple_children(tmp_path):
     c, m = make_client(tmp_path)
     assert c.post("/api/waitlist", json={**GOOD, "kid_ages": ["13", "Under 10"]}).status_code == 200
-    assert c.post("/api/waitlist", json={**GOOD, "email": "b@x.com", "kid_ages": []}).status_code == 400
+    assert c.post("/api/waitlist", json={**GOOD, "email": "b@x.com", "kid_ages": []}).status_code == 200  # ages are optional now
     assert c.post("/api/waitlist", json={**GOOD, "email": "c@x.com", "kid_ages": ["13", "99"]}).status_code == 400
     assert c.post("/api/waitlist", json={**GOOD, "email": "d@x.com", "kid_ages": ["12"] * 7}).status_code == 400
     csv_text = c.get("/admin/signups.csv?token=secret-token").text
@@ -249,3 +249,17 @@ def test_short_form_then_optional_answers(tmp_path):
     c.post("/api/waitlist", json={"name": "Ana", "email": "ana@example.com", "kid_ages": ["12", "14"]})
     row = c.get("/admin/signups.csv?token=secret-token").text.splitlines()[1]
     assert "AI chatbots" in row and "12, 14" in row
+
+
+def test_name_and_email_only_then_ages_later(tmp_path):
+    c, m = make_client(tmp_path)
+    r = c.post("/api/waitlist", json={"name": "Jo", "email": "jo@x.com"})
+    assert r.status_code == 200
+    page = c.get("/admin?token=secret-token").text
+    assert "Ages: " not in page.split("jo@x.com")[1][:300]
+    assert c.post("/api/waitlist/more", json={"token": r.json()["more"], "kid_ages": ["11", "14", "99"]}).status_code == 200
+    csv_text = c.get("/admin/signups.csv?token=secret-token").text
+    assert "11, 14" in csv_text and "99" not in csv_text
+    # joining again without ages keeps the ages already given
+    assert c.post("/api/waitlist", json={"name": "Jo", "email": "jo@x.com"}).status_code == 200
+    assert "11, 14" in c.get("/admin/signups.csv?token=secret-token").text
